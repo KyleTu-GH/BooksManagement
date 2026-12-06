@@ -80,7 +80,6 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -95,7 +94,6 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94A3B8;
     }
-    /* Toast slide-in animation */
     @keyframes toastIn {
       from { opacity: 0; transform: translateY(12px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -103,7 +101,6 @@
     .animate-toast-in {
       animation: toastIn 0.22s ease-out forwards;
     }
-    /* Scanner laser line */
     @keyframes scanLine {
       0%, 100% { top: 15%; }
       50% { top: 85%; }
@@ -119,7 +116,7 @@
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
       <!-- Brand -->
-      <button id="brandHomeBtn" type="button" class="touch-target flex items-center gap-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-600 rounded-xl px-1 -ml-1" title="回到首頁（最近 30 本借閱紀錄）">
+      <button id="brandHomeBtn" type="button" class="touch-target flex items-center gap-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-600 rounded-xl px-1 -ml-1 min-w-0" title="回到首頁（最近 30 本借閱紀錄）">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-pine-700 to-teal-800 text-white flex items-center justify-center shadow-sm shrink-0 group-hover:scale-[1.03] transition-transform">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
@@ -138,7 +135,9 @@
       <div class="flex items-center gap-2 shrink-0">
         <div id="headerStatsPill" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200/90 text-xs font-medium text-slate-600">
           <span class="w-2 h-2 rounded-full bg-pine-600"></span>
-          <span>本機藏書紀錄：<strong id="headerTotalCount" class="text-slate-900 font-semibold">0</strong> 筆</span>
+          <span>借閱：<strong id="headerTotalCount" class="text-slate-900 font-semibold">0</strong> 筆</span>
+          <span class="text-stone-300">|</span>
+          <span>清單：<strong id="headerWishlistCount" class="text-amberbook-700 font-semibold">0</strong> 本</span>
         </div>
         <!-- 1-tap Cloud Sync Button (visible when Google Apps Script sync is configured) -->
         <button id="headerSyncBtn" type="button" class="hidden touch-target inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-200 text-slate-700 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-600" title="立即從 Google 雲端硬碟同步最新紀錄" aria-label="從雲端同步最新紀錄">
@@ -208,7 +207,7 @@
             <span class="hidden md:inline">桌面快捷：<kbd class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 font-mono text-[11px]">/</kbd> 搜尋 · <kbd class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 font-mono text-[11px]">Ctrl+V</kbd> 貼上書封截圖辨識 · 可拖曳圖片至搜尋框</span>
           </div>
           <div id="mobileStatsInline" class="md:hidden text-xs text-slate-500">
-            共 <strong id="mobileTotalCount" class="text-slate-800">0</strong> 筆紀錄
+            借閱 <strong id="mobileTotalCount" class="text-slate-800">0</strong> · 清單 <strong id="mobileWishlistCount" class="text-amberbook-700">0</strong>
           </div>
         </div>
       </form>
@@ -219,57 +218,108 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
 
     <!-- HOME VIEW (Default when search query is empty) -->
-    <section id="homeView" aria-label="最近借閱紀錄">
+    <section id="homeView" aria-label="首頁書單與最近借閱">
+      <!-- Top Home Sub-navigation: 最近借閱 (default) | 待看／待買清單 -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
-        <div class="flex items-center gap-2.5">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">最近借閱紀錄</h2>
-          <span id="homeCountBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-pine-50 text-pine-800 border border-pine-100">最近 30 本</span>
+        <div class="inline-flex items-center rounded-2xl bg-stone-200/70 p-1" role="tablist" aria-label="首頁檢視切換">
+          <button id="homeTabRecentBtn" type="button" role="tab" aria-selected="true" class="touch-target inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-white text-slate-900 text-sm font-bold shadow-sm transition-all">
+            <span>最近借閱</span>
+            <span id="homeCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pine-50 text-pine-800 border border-pine-100">0 本</span>
+          </button>
+          <button id="homeTabWishlistBtn" type="button" role="tab" aria-selected="false" class="touch-target inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-sm font-semibold transition-all">
+            <span>待看／待買</span>
+            <span id="homeWishlistBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amberbook-50 text-amberbook-700 border border-amberbook-200">0</span>
+          </button>
         </div>
-        <p class="text-xs text-slate-500">依借閱日期由新到舊排列 · 點擊書封可至博客來查圖或微調封面</p>
+
+        <p id="homeSubHintText" class="text-xs text-slate-500">依借閱日期由新到舊排列 · 點擊書封可至博客來查圖或收藏購買</p>
       </div>
 
-      <!-- Empty State -->
-      <div id="homeEmptyState" class="hidden bg-white rounded-2xl border border-stone-200/90 p-8 sm:p-12 text-center shadow-sm">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-pine-50 text-pine-700 flex items-center justify-center mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-          </svg>
-        </div>
-        <h3 class="text-lg font-bold text-slate-900 mb-2">尚未建立本機借閱紀錄</h3>
-        <p class="text-sm text-slate-500 max-w-md mx-auto mb-6 leading-relaxed">
-          點擊「更新紀錄」批次匯入台北市立圖書館（.xls / .csv）或新北市立圖書館（.xlsx）借閱檔，所有資料皆安全儲存於您的瀏覽器本機。
-        </p>
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button id="emptyImportBtn" type="button" class="touch-target inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-800 text-white text-sm font-medium shadow-sm transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+      <!-- SUBVIEW 1: Recent 30 Borrowed Books (No Pagination) -->
+      <div id="recentSubView">
+        <!-- Empty State -->
+        <div id="homeEmptyState" class="hidden bg-white rounded-2xl border border-stone-200/90 p-8 sm:p-12 text-center shadow-sm">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-pine-50 text-pine-700 flex items-center justify-center mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
             </svg>
-            立即匯入雙北借閱檔
-          </button>
-          <button id="emptyManualBtn" type="button" class="touch-target inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-slate-700 text-sm font-medium transition-colors">
-            手動新增一筆
-          </button>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">尚未建立本機借閱紀錄</h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto mb-6 leading-relaxed">
+            點擊「更新紀錄」批次匯入台北市立圖書館（.xls / .csv）或新北市立圖書館（.xlsx）借閱檔，所有資料皆安全儲存於您的瀏覽器本機，並支援 Google 雲端同步。
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="emptyImportBtn" type="button" class="touch-target inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-800 text-white text-sm font-medium shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              立即匯入雙北借閱檔
+            </button>
+            <button id="emptyManualBtn" type="button" class="touch-target inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-slate-700 text-sm font-medium transition-colors">
+              手動新增一筆
+            </button>
+          </div>
         </div>
+
+        <!-- Home Book Cards Grid (Recent 30, No Pagination) -->
+        <div id="homeBooksGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"></div>
       </div>
 
-      <!-- Home Book Cards Grid (Recent 30, No Pagination) -->
-      <div id="homeBooksGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"></div>
+      <!-- SUBVIEW 2: Wishlist (待看／待買清單) -->
+      <div id="wishlistSubView" class="hidden space-y-4">
+        <!-- Filter Pills + Quick Manual Add -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="wishlistFilterBar">
+            <button type="button" data-wish-filter="all" class="touch-target px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors">全部</button>
+            <button type="button" data-wish-filter="want_borrow" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">想借閱</button>
+            <button type="button" data-wish-filter="want_buy" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">考慮購買</button>
+            <button type="button" data-wish-filter="done" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">已完成</button>
+          </div>
+          <button id="openAddWishlistBtn" type="button" class="touch-target inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            手動記一本書
+          </button>
+        </div>
+
+        <!-- Wishlist Empty State -->
+        <div id="wishlistEmptyState" class="hidden bg-white rounded-2xl border border-stone-200/90 p-8 sm:p-12 text-center shadow-sm">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-amberbook-50 text-amberbook-600 flex items-center justify-center mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+            </svg>
+          </div>
+          <h3 id="wishlistEmptyTitle" class="text-lg font-bold text-slate-900 mb-2">待看／待買清單還是空的</h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto mb-6 leading-relaxed">
+            平常逛書店或看到推薦好書時，直接搜尋或拍照掃描書封，即可在博客來摘要卡片上一鍵加入「想借閱」或「考慮購買」清單，並同步至手機與電腦。
+          </p>
+          <button id="emptyAddWishlistBtn" type="button" class="touch-target inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            手動新增第一本待看書
+          </button>
+        </div>
+
+        <!-- Wishlist Grid -->
+        <div id="wishlistGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
     </section>
 
     <!-- SEARCH RESULTS VIEW (Dual-track synchronous search) -->
     <section id="searchResultsView" class="hidden" aria-label="雙軌同步搜尋結果">
-      <!-- Top Search Bar Summary + Desktop Layout Toggle -->
+      <!-- Top Search Bar Summary + Quick Save + Desktop Layout Toggle -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-2.5 flex-wrap">
           <button id="backToHomeBtn" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-sm font-medium text-slate-700 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
-            返回最近 30 本
+            返回首頁
           </button>
           <span class="text-sm text-slate-600">
             檢索關鍵字：<strong id="activeQueryText" class="text-slate-900 font-semibold"></strong>
           </span>
+          <button id="quickSaveQueryToWishlistBtn" type="button" class="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amberbook-50 hover:bg-amberbook-100 border border-amberbook-200 text-amberbook-800 text-xs font-semibold transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+            <span>收錄此書名至待看／待買</span>
+          </button>
         </div>
 
         <!-- Desktop Dual-Column vs Stacked Layout Toggle -->
@@ -338,13 +388,13 @@
   <!-- Subtle Footer -->
   <footer class="border-t border-stone-200/70 bg-white/60 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>圖書管理 · 純前端本機儲存（IndexedDB），資料不外傳至第三方伺服器</span>
-      <span>支援台北市立圖書館 &amp; 新北市立圖書館借閱檔彙整</span>
+      <span>圖書管理 · 純前端本機儲存（IndexedDB）並支援個人 Google 雲端硬碟同步</span>
+      <span>支援台北市立圖書館 &amp; 新北市立圖書館借閱檔彙整與待看書單</span>
     </div>
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: 更新紀錄（批次匯入/匯出 + 手動單筆新增）                        -->
+  <!-- MODAL 1: 更新紀錄（批次匯入/匯出 + 手動單筆新增 + Google 雲端同步）      -->
   <!-- ===================================================================== -->
   <div id="manageModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
     <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" data-close-modal="manageModal"></div>
@@ -354,7 +404,7 @@
         <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 shrink-0">
           <div>
             <h2 id="manageModalTitle" class="text-lg font-bold text-slate-900">更新借閱紀錄</h2>
-            <p class="text-xs text-slate-500 mt-0.5">批次匯入雙北圖書館檔案、匯出整合 Excel 或手動新增紀錄</p>
+            <p class="text-xs text-slate-500 mt-0.5">批次匯入雙北圖書館檔案、匯出整合 Excel、手動新增或設定雲端同步</p>
           </div>
           <button type="button" data-close-modal="manageModal" class="touch-target inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-stone-100 transition-colors" aria-label="關閉視窗">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -401,24 +451,28 @@
             </div>
 
             <!-- Current Stats Summary -->
-            <div class="grid grid-cols-3 gap-2.5 bg-stone-50 rounded-xl p-3.5 border border-stone-200/80 text-center">
+            <div class="grid grid-cols-4 gap-2 bg-stone-50 rounded-xl p-3.5 border border-stone-200/80 text-center">
               <div>
-                <div class="text-[11px] text-slate-500">台北市立圖書館</div>
-                <div id="statTaipeiCount" class="text-lg font-bold text-pine-800 mt-0.5">0</div>
+                <div class="text-[11px] text-slate-500">台北市圖</div>
+                <div id="statTaipeiCount" class="text-base sm:text-lg font-bold text-pine-800 mt-0.5">0</div>
               </div>
-              <div class="border-x border-stone-200">
-                <div class="text-[11px] text-slate-500">新北市立圖書館</div>
-                <div id="statNewTaipeiCount" class="text-lg font-bold text-teal-700 mt-0.5">0</div>
+              <div class="border-l border-stone-200">
+                <div class="text-[11px] text-slate-500">新北市圖</div>
+                <div id="statNewTaipeiCount" class="text-base sm:text-lg font-bold text-teal-700 mt-0.5">0</div>
               </div>
-              <div>
-                <div class="text-[11px] text-slate-500">總計借閱紀錄</div>
-                <div id="statTotalCount" class="text-lg font-bold text-slate-900 mt-0.5">0</div>
+              <div class="border-l border-stone-200">
+                <div class="text-[11px] text-slate-500">總借閱</div>
+                <div id="statTotalCount" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">0</div>
+              </div>
+              <div class="border-l border-stone-200">
+                <div class="text-[11px] text-slate-500">待看／待買</div>
+                <div id="statWishlistCount" class="text-base sm:text-lg font-bold text-amberbook-700 mt-0.5">0</div>
               </div>
             </div>
 
             <!-- Export Actions -->
             <div class="space-y-3">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">彙整匯出與跨裝置同步</h3>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">彙整匯出與跨裝置備份</h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button id="exportExcelBtn" type="button" class="touch-target flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-pine-700 hover:bg-pine-800 text-white text-sm font-medium shadow-sm transition-colors">
                   <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
@@ -432,7 +486,7 @@
                 </button>
               </div>
               <p class="text-[11px] text-slate-500 leading-relaxed">
-                提示：JSON 備份檔含所有書目與自訂書封，可透過雲端硬碟或 LINE 傳送到手機／電腦，再用上方「批次匯入」快速同步。
+                提示：整合 Excel 含「雙北借閱總表」、「統計摘要」與「待看待買清單」三張工作表；JSON 備份包含完整書目、待看清單與書封快取。
               </p>
             </div>
 
@@ -441,14 +495,14 @@
               <div id="clearDataStep1" class="flex items-center justify-between gap-3">
                 <div>
                   <div class="text-sm font-medium text-slate-800">清空本機資料</div>
-                  <div class="text-xs text-slate-500">移除此瀏覽器中所有的借閱紀錄與封面快取</div>
+                  <div class="text-xs text-slate-500">移除此瀏覽器中所有的借閱紀錄、待看清單與封面快取</div>
                 </div>
                 <button id="requestClearDataBtn" type="button" class="touch-target px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium transition-colors shrink-0">
                   清空資料…
                 </button>
               </div>
               <div id="clearDataStep2" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <span class="text-sm font-medium text-rose-800">確定要永久清空本機全部 <strong id="clearConfirmCount">0</strong> 筆紀錄？此動作無法復原。</span>
+                <span class="text-sm font-medium text-rose-800">確定要永久清空本機全部 <strong id="clearConfirmCount">0</strong> 筆資料？此動作無法復原。</span>
                 <div class="flex items-center gap-2">
                   <button id="cancelClearDataBtn" type="button" class="touch-target px-3.5 py-2 rounded-xl bg-white border border-stone-300 text-slate-700 text-xs font-medium hover:bg-stone-50">取消</button>
                   <button id="confirmClearDataBtn" type="button" class="touch-target px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認清空</button>
@@ -522,7 +576,7 @@
           <!-- TAB C: Google Apps Script Cloud Sync -->
           <div id="tabSyncPanel" class="hidden space-y-4">
             <div class="rounded-xl bg-pine-50/80 border border-pine-200/80 p-3.5 text-xs text-pine-900 leading-relaxed">
-              <strong>跨裝置自動同步（電腦更新 → 手機自動查詢）：</strong><br />
+              <strong>跨裝置自動同步（借閱紀錄 + 待看／待買清單）：</strong><br />
               資料完全儲存在您自己的 Google 雲端硬碟私人檔案（<code class="font-mono bg-white/80 px-1 rounded">taipei_library_sync_data.json</code>），須憑自訂同步密碼才能存取。
             </div>
 
@@ -548,11 +602,11 @@
               <div class="space-y-2 pt-1">
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
                   <input id="syncAutoPull" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-pine-700 focus:ring-pine-600" />
-                  <span class="text-xs sm:text-sm text-slate-700">開啟網頁時自動從 Google 雲端拉取最新紀錄（手機端推薦開啟）</span>
+                  <span class="text-xs sm:text-sm text-slate-700">開啟網頁時自動從 Google 雲端拉取最新紀錄與待看書單</span>
                 </label>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
                   <input id="syncAutoPush" type="checkbox" checked class="w-4 h-4 rounded border-stone-300 text-pine-700 focus:ring-pine-600" />
-                  <span class="text-xs sm:text-sm text-slate-700">匯入檔案或手動新增後，自動上傳至 Google 雲端（電腦端推薦開啟）</span>
+                  <span class="text-xs sm:text-sm text-slate-700">匯入檔案、手動新增或更新待看清單後，自動上傳至 Google 雲端</span>
                 </label>
               </div>
             </div>
@@ -586,14 +640,14 @@
             <!-- Built-in Setup Guide -->
             <details class="rounded-xl border border-stone-200 bg-white overflow-hidden">
               <summary class="cursor-pointer touch-target px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-stone-50 flex items-center justify-between">
-                <span>查看 Google Apps Script 設定步驟（只需設定一次）</span>
+                <span>查看 Google Apps Script 設定與更新步驟</span>
                 <span class="text-slate-400">展開</span>
               </summary>
               <ol class="px-4 pb-4 pt-2 border-t border-stone-100 text-xs text-slate-600 space-y-1.5 list-decimal list-inside leading-relaxed">
-                <li>前往 <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer" class="text-pine-700 font-medium underline">script.google.com</a> 點選「新專案」，將專案內的 <code class="font-mono bg-stone-100 px-1 rounded">google_apps_script.gs</code> 貼入編輯器。</li>
-                <li>修改腳本最上方的 <code class="font-mono bg-stone-100 px-1 rounded">SYNC_TOKEN</code> 為您自訂的密碼並儲存。</li>
-                <li>點選右上角「部署 → 新增部署作業 → 類型選網頁應用程式」，執行身分選「<strong>我</strong>」、誰可以存取選「<strong>所有人</strong>」。</li>
-                <li>授權 Google 雲端硬碟存取權限後，複製產生的 <code class="font-mono bg-stone-100 px-1 rounded">.../exec</code> 網址貼入上方欄位即可。</li>
+                <li>前往 <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer" class="text-pine-700 font-medium underline">script.google.com</a>，將最新版 <code class="font-mono bg-stone-100 px-1 rounded">google_apps_script.gs</code> 貼入編輯器。</li>
+                <li>確認腳本上方的 <code class="font-mono bg-stone-100 px-1 rounded">SYNC_TOKEN</code> 為您自訂的密碼並儲存。</li>
+                <li>首次部署請點「部署 → 新增部署作業 → 網頁應用程式（執行身分：我、誰可以存取：所有人）」。</li>
+                <li>更新既有腳本時請點「部署 → 管理部署作業 → 編輯（鉛筆）→ 版本改選『建立新版本』→ 部署」（原本的 <code class="font-mono bg-stone-100 px-1 rounded">/exec</code> 網址維持不變）。</li>
               </ol>
             </details>
 
@@ -610,7 +664,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: 書封微調與博客來搜書捷徑                                       -->
+  <!-- MODAL 2: 書封微調與博客來搜書捷徑（含已借書籍一鍵加入想買收藏）          -->
   <!-- ===================================================================== -->
   <div id="coverModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="coverModalTitle">
     <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" data-close-modal="coverModal"></div>
@@ -636,6 +690,9 @@
                 </a>
                 <button id="coverModalAutoFetchBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-medium transition-colors">
                   重新網路抓圖
+                </button>
+                <button id="coverModalAddWishBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-pine-50 hover:bg-pine-100 border border-pine-200 text-pine-800 text-xs font-semibold transition-colors">
+                  ＋ 標記想買收藏
                 </button>
               </div>
             </div>
@@ -746,6 +803,83 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: 加入／編輯「待看／待買清單」                                   -->
+  <!-- ===================================================================== -->
+  <div id="wishlistModal" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="wishlistModalTitle">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" data-close-modal="wishlistModal"></div>
+    <div class="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="relative w-full sm:max-w-lg bg-white sm:rounded-2xl rounded-t-2xl shadow-2xl border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 shrink-0">
+          <div>
+            <h2 id="wishlistModalTitle" class="text-base font-bold text-slate-900">加入待看／待買清單</h2>
+            <p class="text-xs text-slate-500 mt-0.5">記錄有興趣的書籍，方便日後預約借閱或購買</p>
+          </div>
+          <button type="button" data-close-modal="wishlistModal" class="touch-target inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-stone-100" aria-label="關閉">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="wishlistForm" class="p-5 overflow-y-auto space-y-4" novalidate>
+          <div id="wishlistFormError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-700"></div>
+
+          <!-- Status Selector (Big touch-friendly pills) -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-700 mb-2">想要怎麼處理這本書？</span>
+            <div class="grid grid-cols-3 gap-2" id="wishlistStatusChoiceGroup">
+              <button type="button" data-wish-status-choice="want_borrow" class="touch-target px-2.5 py-2.5 rounded-xl border-2 border-pine-600 bg-pine-50 text-pine-900 text-xs sm:text-sm font-semibold transition-all">想借閱（待看）</button>
+              <button type="button" data-wish-status-choice="want_buy" class="touch-target px-2.5 py-2.5 rounded-xl border border-stone-200 bg-white text-slate-600 hover:bg-stone-50 text-xs sm:text-sm font-medium transition-all">考慮購買</button>
+              <button type="button" data-wish-status-choice="done" class="touch-target px-2.5 py-2.5 rounded-xl border border-stone-200 bg-white text-slate-600 hover:bg-stone-50 text-xs sm:text-sm font-medium transition-all">已完成</button>
+            </div>
+          </div>
+
+          <!-- Book Title -->
+          <div>
+            <label for="wishTitleInput" class="block text-sm font-medium text-slate-700 mb-1">書名 <span class="text-rose-600">*</span></label>
+            <input id="wishTitleInput" type="text" required placeholder="輸入書名" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-pine-600 focus:ring-2 focus:ring-pine-100 focus:outline-none text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="wishAuthorInput" class="block text-sm font-medium text-slate-700 mb-1">作者</label>
+              <input id="wishAuthorInput" type="text" placeholder="選填" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-pine-600 focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label for="wishIsbnInput" class="block text-sm font-medium text-slate-700 mb-1">ISBN</label>
+              <input id="wishIsbnInput" type="text" placeholder="選填" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-pine-600 focus:outline-none text-sm" />
+            </div>
+          </div>
+
+          <!-- Quick Note -->
+          <div>
+            <label for="wishNoteInput" class="block text-sm font-medium text-slate-700 mb-1">一句話備註 <span class="text-xs text-slate-400 font-normal">（選填）</span></label>
+            <input id="wishNoteInput" type="text" placeholder="例如：在誠品翻到第 3 章很讚、朋友推薦、等 79 折…" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-pine-600 focus:ring-2 focus:ring-pine-100 focus:outline-none text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="wishPhysicalPriceInput" class="block text-xs font-medium text-slate-600 mb-1">實體書售價</label>
+              <input id="wishPhysicalPriceInput" type="text" placeholder="例如：NT$ 380" class="w-full h-10 px-3 rounded-xl border border-stone-200 focus:border-pine-600 focus:outline-none text-xs" />
+            </div>
+            <div>
+              <label for="wishEbookPriceInput" class="block text-xs font-medium text-slate-600 mb-1">電子書售價</label>
+              <input id="wishEbookPriceInput" type="text" placeholder="例如：NT$ 266" class="w-full h-10 px-3 rounded-xl border border-stone-200 focus:border-pine-600 focus:outline-none text-xs" />
+            </div>
+          </div>
+
+          <input id="wishCoverUrlInput" type="hidden" />
+          <input id="wishProductUrlInput" type="hidden" />
+          <input id="wishSummaryInput" type="hidden" />
+
+          <div class="pt-2 flex justify-end gap-2.5">
+            <button type="button" data-close-modal="wishlistModal" class="touch-target px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-sm font-medium text-slate-700">取消</button>
+            <button type="submit" class="touch-target px-5 py-2.5 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-sm font-semibold shadow-sm">儲存至清單</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container (Non-blocking, No alert/confirm) -->
   <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
 
@@ -760,12 +894,14 @@
        * 1. CONSTANTS & STATE
        * =================================================================== */
       const DB_NAME = 'TaipeiDualLibraryDB';
-      const DB_VERSION = 2;
+      const DB_VERSION = 3;
       const STORE_RECORDS = 'records';
       const STORE_COVERS = 'covers';
       const STORE_BOOKS_CACHE = 'booksCache';
+      const STORE_WISHLIST = 'wishlist';
       const LS_RECORDS_KEY = 'taipei_lib_records_v2';
       const LS_COVERS_KEY = 'taipei_lib_covers_v2';
+      const LS_WISHLIST_KEY = 'taipei_lib_wishlist_v1';
       const LS_SYNC_CONFIG_KEY = 'taipei_lib_gas_sync_v1';
       const HOME_LIMIT = 30;
       const SEARCH_PAGE_SIZE = 50;
@@ -776,16 +912,29 @@
         (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
       ];
 
+      const WISH_STATUS_META = {
+        want_borrow: { label: '想借閱', pillClass: 'bg-pine-50 text-pine-800 border-pine-200' },
+        want_buy: { label: '考慮購買', pillClass: 'bg-amberbook-50 text-amberbook-700 border-amberbook-200' },
+        done: { label: '已完成', pillClass: 'bg-stone-100 text-slate-600 border-stone-200' },
+      };
+
       const state = {
         records: [],           // All normalized borrowing records
         dedupIndex: new Set(), // Exact-transaction dedup keys
+        wishlist: [],          // Want-to-read / want-to-buy books
         coverMap: new Map(),   // key -> coverUrl / dataURL
         booksCache: new Map(), // query -> { items, fetchedAt, mode }
+        lastBooksItems: [],    // Latest Books.com.tw items rendered for 1-tap bookmarking
+        activeHomeTab: 'recent', // 'recent' | 'wishlist'
+        wishlistFilter: 'all',   // 'all' | 'want_borrow' | 'want_buy' | 'done'
+        editingWishlistId: null,
+        editingWishlistStatus: 'want_borrow',
+        pendingDeleteWishId: null,
         activeQuery: '',
         searchMatches: [],
         currentPage: 1,
-        desktopLayout: 'side-by-side', // 'side-by-side' | 'stacked'
-        storageMode: 'indexeddb',      // 'indexeddb' | 'localstorage' | 'memory'
+        desktopLayout: 'side-by-side',
+        storageMode: 'indexeddb',
         editingCoverRecordId: null,
         manualCoverDataUrl: '',
         cameraStream: null,
@@ -812,7 +961,9 @@
         brandHomeBtn: $('brandHomeBtn'),
         storageModeBadge: $('storageModeBadge'),
         headerTotalCount: $('headerTotalCount'),
+        headerWishlistCount: $('headerWishlistCount'),
         mobileTotalCount: $('mobileTotalCount'),
+        mobileWishlistCount: $('mobileWishlistCount'),
         headerSyncBtn: $('headerSyncBtn'),
         headerSyncIcon: $('headerSyncIcon'),
         headerSyncLabel: $('headerSyncLabel'),
@@ -823,15 +974,30 @@
         searchShortcutHint: $('searchShortcutHint'),
         clearSearchBtn: $('clearSearchBtn'),
         openScannerBtn: $('openScannerBtn'),
+        // Home & subviews
         homeView: $('homeView'),
+        homeTabRecentBtn: $('homeTabRecentBtn'),
+        homeTabWishlistBtn: $('homeTabWishlistBtn'),
         homeCountBadge: $('homeCountBadge'),
+        homeWishlistBadge: $('homeWishlistBadge'),
+        homeSubHintText: $('homeSubHintText'),
+        recentSubView: $('recentSubView'),
         homeEmptyState: $('homeEmptyState'),
         emptyImportBtn: $('emptyImportBtn'),
         emptyManualBtn: $('emptyManualBtn'),
         homeBooksGrid: $('homeBooksGrid'),
+        wishlistSubView: $('wishlistSubView'),
+        wishlistFilterBar: $('wishlistFilterBar'),
+        openAddWishlistBtn: $('openAddWishlistBtn'),
+        emptyAddWishlistBtn: $('emptyAddWishlistBtn'),
+        wishlistEmptyState: $('wishlistEmptyState'),
+        wishlistEmptyTitle: $('wishlistEmptyTitle'),
+        wishlistGrid: $('wishlistGrid'),
+        // Search view
         searchResultsView: $('searchResultsView'),
         backToHomeBtn: $('backToHomeBtn'),
         activeQueryText: $('activeQueryText'),
+        quickSaveQueryToWishlistBtn: $('quickSaveQueryToWishlistBtn'),
         layoutSideBySideBtn: $('layoutSideBySideBtn'),
         layoutStackedBtn: $('layoutStackedBtn'),
         dualTrackGrid: $('dualTrackGrid'),
@@ -854,25 +1020,13 @@
         tabBatchPanel: $('tabBatchPanel'),
         tabManualPanel: $('tabManualPanel'),
         tabSyncPanel: $('tabSyncPanel'),
-        // Cloud sync controls
-        syncStatusBox: $('syncStatusBox'),
-        syncGasUrl: $('syncGasUrl'),
-        syncGasToken: $('syncGasToken'),
-        toggleSyncTokenBtn: $('toggleSyncTokenBtn'),
-        syncAutoPull: $('syncAutoPull'),
-        syncAutoPush: $('syncAutoPush'),
-        saveSyncConfigBtn: $('saveSyncConfigBtn'),
-        pushToCloudBtn: $('pushToCloudBtn'),
-        pullFromCloudBtn: $('pullFromCloudBtn'),
-        copyMobileSyncLinkBtn: $('copyMobileSyncLinkBtn'),
-        lastSyncMetaText: $('lastSyncMetaText'),
-        clearSyncConfigBtn: $('clearSyncConfigBtn'),
         batchDropzone: $('batchDropzone'),
         batchFileInput: $('batchFileInput'),
         importStatusBox: $('importStatusBox'),
         statTaipeiCount: $('statTaipeiCount'),
         statNewTaipeiCount: $('statNewTaipeiCount'),
         statTotalCount: $('statTotalCount'),
+        statWishlistCount: $('statWishlistCount'),
         exportExcelBtn: $('exportExcelBtn'),
         exportJsonBtn: $('exportJsonBtn'),
         exportCsvBtn: $('exportCsvBtn'),
@@ -895,6 +1049,19 @@
         manualCoverPreviewWrap: $('manualCoverPreviewWrap'),
         manualCoverPreviewImg: $('manualCoverPreviewImg'),
         manualCoverClearBtn: $('manualCoverClearBtn'),
+        // Cloud sync controls
+        syncStatusBox: $('syncStatusBox'),
+        syncGasUrl: $('syncGasUrl'),
+        syncGasToken: $('syncGasToken'),
+        toggleSyncTokenBtn: $('toggleSyncTokenBtn'),
+        syncAutoPull: $('syncAutoPull'),
+        syncAutoPush: $('syncAutoPush'),
+        saveSyncConfigBtn: $('saveSyncConfigBtn'),
+        pushToCloudBtn: $('pushToCloudBtn'),
+        pullFromCloudBtn: $('pullFromCloudBtn'),
+        copyMobileSyncLinkBtn: $('copyMobileSyncLinkBtn'),
+        lastSyncMetaText: $('lastSyncMetaText'),
+        clearSyncConfigBtn: $('clearSyncConfigBtn'),
         // Cover modal
         coverModal: $('coverModal'),
         coverModalPreview: $('coverModalPreview'),
@@ -902,6 +1069,7 @@
         coverModalBookMeta: $('coverModalBookMeta'),
         coverModalBooksLink: $('coverModalBooksLink'),
         coverModalAutoFetchBtn: $('coverModalAutoFetchBtn'),
+        coverModalAddWishBtn: $('coverModalAddWishBtn'),
         coverModalUrlInput: $('coverModalUrlInput'),
         coverModalFileInput: $('coverModalFileInput'),
         coverModalResetBtn: $('coverModalResetBtn'),
@@ -923,6 +1091,21 @@
         scannerSubText: $('scannerSubText'),
         scannerProgressWrap: $('scannerProgressWrap'),
         scannerProgressBar: $('scannerProgressBar'),
+        // Wishlist modal
+        wishlistModal: $('wishlistModal'),
+        wishlistModalTitle: $('wishlistModalTitle'),
+        wishlistForm: $('wishlistForm'),
+        wishlistFormError: $('wishlistFormError'),
+        wishlistStatusChoiceGroup: $('wishlistStatusChoiceGroup'),
+        wishTitleInput: $('wishTitleInput'),
+        wishAuthorInput: $('wishAuthorInput'),
+        wishIsbnInput: $('wishIsbnInput'),
+        wishNoteInput: $('wishNoteInput'),
+        wishPhysicalPriceInput: $('wishPhysicalPriceInput'),
+        wishEbookPriceInput: $('wishEbookPriceInput'),
+        wishCoverUrlInput: $('wishCoverUrlInput'),
+        wishProductUrlInput: $('wishProductUrlInput'),
+        wishSummaryInput: $('wishSummaryInput'),
         // Toast
         toastContainer: $('toastContainer'),
       };
@@ -961,17 +1144,13 @@
         return /^(97[89]\d{10}|\d{9}[\dX])$/.test(cleaned);
       }
 
-      function generateId() {
+      function generateId(prefix = 'rec_') {
         if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
           return crypto.randomUUID();
         }
-        return 'rec_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        return prefix + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
       }
 
-      /**
-       * Normalize various date inputs (YYYY/MM/DD, YYYY-MM-DD, ROC 113/05/01, Excel serial, Date object)
-       * into strict YYYY/MM/DD format.
-       */
       function formatDateYMD(val) {
         if (val === null || val === undefined || val === '') return '';
 
@@ -983,15 +1162,19 @@
           return '';
         }
 
-        // Excel serial date number (approx 20000 - 80000)
-        if (typeof val === 'number' && Number.isFinite(val) && val > 20000 && val < 80000) {
-          const utcDays = Math.floor(val - 25569);
-          const date = new Date(utcDays * 86400 * 1000);
-          if (!Number.isNaN(date.getTime())) {
-            const y = date.getUTCFullYear();
-            const m = String(date.getUTCMonth() + 1).padStart(2, '0');
-            const d = String(date.getUTCDate()).padStart(2, '0');
-            return `${y}/${m}/${d}`;
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          if (val > 1e11) {
+            return formatDateYMD(new Date(val));
+          }
+          if (val > 20000 && val < 80000) {
+            const utcDays = Math.floor(val - 25569);
+            const date = new Date(utcDays * 86400 * 1000);
+            if (!Number.isNaN(date.getTime())) {
+              const y = date.getUTCFullYear();
+              const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+              const d = String(date.getUTCDate()).padStart(2, '0');
+              return `${y}/${m}/${d}`;
+            }
           }
         }
 
@@ -1000,31 +1183,25 @@
           return '';
         }
 
-        // YYYYMMDD compact 8 digits
         const compact8 = raw.match(/^(\d{4})(\d{2})(\d{2})$/);
-        if (compact8) {
-          return `${compact8[1]}/${compact8[2]}/${compact8[3]}`;
-        }
+        if (compact8) return `${compact8[1]}/${compact8[2]}/${compact8[3]}`;
 
-        // ROC compact 7 digits e.g. 1130512
         const roc7 = raw.match(/^(\d{3})(\d{2})(\d{2})$/);
         if (roc7) {
           const y = parseInt(roc7[1], 10) + 1911;
           return `${y}/${roc7[2]}/${roc7[3]}`;
         }
 
-        // YYYY/M/D or YYYY-M-D or YYYY.M.D or ROC YYY/M/D (with optional time)
         const parts = raw.match(/(?:民國)?\s*(\d{2,4})\s*[\/\-\.年]\s*(\d{1,2})\s*[\/\-\.月]\s*(\d{1,2})/);
         if (parts) {
           let year = parseInt(parts[1], 10);
           const month = parseInt(parts[2], 10);
           const day = parseInt(parts[3], 10);
-          if (year < 1911) year += 1911; // ROC year conversion
+          if (year < 1911) year += 1911;
           if (year >= 1900 && year <= 2100 && month >= 1 && month <= 12 && day >= 1 && day <= 31) {
             return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
           }
         }
-
         return '';
       }
 
@@ -1037,21 +1214,12 @@
         const hasTaipei = /台北市立圖書館/.test(lib);
         const hasNewTaipei = /新北市立圖書館/.test(lib);
 
-        if (hasTaipei) {
-          return lib.replace(/^台北市立圖書館\s*/, '台北市立圖書館 ').trim();
-        }
-        if (hasNewTaipei) {
-          return lib.replace(/^新北市立圖書館\s*/, '新北市立圖書館 ').trim();
-        }
+        if (hasTaipei) return lib.replace(/^台北市立圖書館\s*/, '台北市立圖書館 ').trim();
+        if (hasNewTaipei) return lib.replace(/^新北市立圖書館\s*/, '新北市立圖書館 ').trim();
 
-        if (hintSystem === 'taipei') {
-          return lib ? `台北市立圖書館 ${lib}` : '台北市立圖書館';
-        }
-        if (hintSystem === 'newtaipei') {
-          return lib ? `新北市立圖書館 ${lib}` : '新北市立圖書館';
-        }
+        if (hintSystem === 'taipei') return lib ? `台北市立圖書館 ${lib}` : '台北市立圖書館';
+        if (hintSystem === 'newtaipei') return lib ? `新北市立圖書館 ${lib}` : '新北市立圖書館';
 
-        // Infer by district keywords when hint is absent
         const taipeiDistricts = /(中正|大同|中山|松山|大安|萬華|信義|士林|北投|內湖|南港|文山|景美|木柵|永春|西湖|東湖|民生|道藩|長安|啟明|三民|延平|萬興|力行|西園|東園|城中|葫蘆堵|石牌|稻香|清江|吉利|永明|舊莊|龍華|建國|景新|安康|百齡|李科永|王貫英)/;
         const newTaipeiDistricts = /(板橋|三重|中和|永和|新莊|新店|土城|蘆洲|樹林|汐止|鶯歌|三峽|淡水|瑞芳|五股|泰山|林口|深坑|石碇|坪林|三芝|石門|八里|平溪|雙溪|貢寮|金山|萬里|烏來|江子翠|四維|裕民|青少年|中和員山|淡水水碓|新莊中港|新莊西盛|新莊福營|三重田中|三重東區|三重培德|土城親子|林口東勢)/;
 
@@ -1069,11 +1237,6 @@
         return '';
       }
 
-      /**
-       * Exact transaction dedup key (PRD §3.1):
-       * Identical ONLY when Title + BorrowDate + ReturnDate + Barcode + Library are ALL identical.
-       * Different borrow dates or return dates for the same book are strictly preserved.
-       */
       function buildDedupKey(rec) {
         return [
           normalizeText(rec.title).toLowerCase(),
@@ -1092,7 +1255,6 @@
       function createPlaceholderCoverSvg(title) {
         const cleanTitle = normalizeText(title) || '書';
         const initials = Array.from(cleanTitle).slice(0, 4).join('');
-        // Deterministic muted bookstore palette
         const palettes = [
           ['#0F766E', '#134E4A', '#CCFBF1'],
           ['#1E3A5F', '#0F172A', '#DBEAFE'],
@@ -1150,13 +1312,11 @@
         };
         closeBtn.addEventListener('click', removeToast);
         dom.toastContainer.appendChild(toast);
-        if (duration > 0) {
-          setTimeout(removeToast, duration);
-        }
+        if (duration > 0) setTimeout(removeToast, duration);
       }
 
       /* ===================================================================
-       * 5. FAULT-TOLERANT STORAGE ENGINE (IndexedDB + LocalStorage + Memory)
+       * 5. FAULT-TOLERANT STORAGE ENGINE (IndexedDB v3 + LocalStorage + Memory)
        * =================================================================== */
       const StorageEngine = {
         db: null,
@@ -1171,7 +1331,8 @@
             const hasAllStores =
               db.objectStoreNames.contains(STORE_RECORDS) &&
               db.objectStoreNames.contains(STORE_COVERS) &&
-              db.objectStoreNames.contains(STORE_BOOKS_CACHE);
+              db.objectStoreNames.contains(STORE_BOOKS_CACHE) &&
+              db.objectStoreNames.contains(STORE_WISHLIST);
 
             if (!hasAllStores) {
               db.close();
@@ -1225,6 +1386,9 @@
               if (!db.objectStoreNames.contains(STORE_BOOKS_CACHE)) {
                 db.createObjectStore(STORE_BOOKS_CACHE, { keyPath: 'key' });
               }
+              if (!db.objectStoreNames.contains(STORE_WISHLIST)) {
+                db.createObjectStore(STORE_WISHLIST, { keyPath: 'id' });
+              }
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error || new Error('IDB open error'));
@@ -1250,8 +1414,7 @@
             try {
               return await new Promise((resolve, reject) => {
                 const tx = this.db.transaction(STORE_RECORDS, 'readonly');
-                const store = tx.objectStore(STORE_RECORDS);
-                const req = store.getAll();
+                const req = tx.objectStore(STORE_RECORDS).getAll();
                 req.onsuccess = () => resolve(req.result || []);
                 req.onerror = () => reject(req.error);
               });
@@ -1269,6 +1432,30 @@
             }
           }
           return [...state.records];
+        },
+
+        async loadAllWishlist() {
+          if (state.storageMode === 'indexeddb' && this.db) {
+            try {
+              return await new Promise((resolve, reject) => {
+                const tx = this.db.transaction(STORE_WISHLIST, 'readonly');
+                const req = tx.objectStore(STORE_WISHLIST).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+              });
+            } catch (err) {
+              console.warn('[Storage] IDB wishlist read error:', err);
+            }
+          }
+          if (state.storageMode === 'localstorage') {
+            try {
+              const raw = localStorage.getItem(LS_WISHLIST_KEY);
+              return raw ? JSON.parse(raw) : [];
+            } catch {
+              return [];
+            }
+          }
+          return [...state.wishlist];
         },
 
         async loadAllCovers() {
@@ -1308,9 +1495,7 @@
               await new Promise((resolve, reject) => {
                 const tx = this.db.transaction(STORE_RECORDS, 'readwrite');
                 const store = tx.objectStore(STORE_RECORDS);
-                for (const rec of recordsToSave) {
-                  store.put(rec);
-                }
+                for (const rec of recordsToSave) store.put(rec);
                 tx.oncomplete = () => resolve();
                 tx.onerror = () => reject(tx.error);
                 tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
@@ -1324,20 +1509,64 @@
           if (state.storageMode === 'localstorage') {
             try {
               localStorage.setItem(LS_RECORDS_KEY, JSON.stringify(state.records));
-            } catch (err) {
-              console.warn('[Storage] localStorage quota exceeded, using memory:', err);
+            } catch {
               this.fallbackMode('memory');
+            }
+          }
+        },
+
+        async putWishlistItems(itemsToSave) {
+          if (!itemsToSave || itemsToSave.length === 0) return;
+          if (state.storageMode === 'indexeddb' && this.db) {
+            try {
+              await new Promise((resolve, reject) => {
+                const tx = this.db.transaction(STORE_WISHLIST, 'readwrite');
+                const store = tx.objectStore(STORE_WISHLIST);
+                for (const it of itemsToSave) store.put(it);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+              });
+              return;
+            } catch (err) {
+              console.warn('[Storage] IDB putWishlistItems failed:', err);
+            }
+          }
+          if (state.storageMode === 'localstorage') {
+            try {
+              localStorage.setItem(LS_WISHLIST_KEY, JSON.stringify(state.wishlist));
+            } catch {
+              // ignore quota
+            }
+          }
+        },
+
+        async deleteWishlistItem(id) {
+          if (!id) return;
+          if (state.storageMode === 'indexeddb' && this.db) {
+            try {
+              await new Promise((resolve, reject) => {
+                const tx = this.db.transaction(STORE_WISHLIST, 'readwrite');
+                tx.objectStore(STORE_WISHLIST).delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+              });
+            } catch {
+              // ignore
+            }
+          }
+          if (state.storageMode === 'localstorage') {
+            try {
+              localStorage.setItem(LS_WISHLIST_KEY, JSON.stringify(state.wishlist));
+            } catch {
+              // ignore
             }
           }
         },
 
         async putCover(key, url) {
           if (!key) return;
-          if (url) {
-            state.coverMap.set(key, url);
-          } else {
-            state.coverMap.delete(key);
-          }
+          if (url) state.coverMap.set(key, url);
+          else state.coverMap.delete(key);
 
           if (state.storageMode === 'indexeddb' && this.db) {
             try {
@@ -1351,7 +1580,7 @@
               });
               return;
             } catch {
-              // fallback silently
+              // ignore
             }
           }
           if (state.storageMode === 'localstorage') {
@@ -1360,7 +1589,7 @@
               state.coverMap.forEach((v, k) => { obj[k] = v; });
               localStorage.setItem(LS_COVERS_KEY, JSON.stringify(obj));
             } catch {
-              // ignore quota
+              // ignore
             }
           }
         },
@@ -1369,10 +1598,11 @@
           if (state.storageMode === 'indexeddb' && this.db) {
             try {
               await new Promise((resolve, reject) => {
-                const tx = this.db.transaction([STORE_RECORDS, STORE_COVERS, STORE_BOOKS_CACHE], 'readwrite');
+                const tx = this.db.transaction([STORE_RECORDS, STORE_COVERS, STORE_BOOKS_CACHE, STORE_WISHLIST], 'readwrite');
                 tx.objectStore(STORE_RECORDS).clear();
                 tx.objectStore(STORE_COVERS).clear();
                 tx.objectStore(STORE_BOOKS_CACHE).clear();
+                tx.objectStore(STORE_WISHLIST).clear();
                 tx.oncomplete = () => resolve();
                 tx.onerror = () => reject(tx.error);
               });
@@ -1383,6 +1613,7 @@
           try {
             localStorage.removeItem(LS_RECORDS_KEY);
             localStorage.removeItem(LS_COVERS_KEY);
+            localStorage.removeItem(LS_WISHLIST_KEY);
           } catch {
             // ignore
           }
@@ -1390,7 +1621,7 @@
       };
 
       /* ===================================================================
-       * 6. DATA MANAGEMENT & SORTING
+       * 6. DATA MANAGEMENT (RECORDS + WISHLIST)
        * =================================================================== */
       function sortRecordsByDateDesc(list) {
         return list.sort((a, b) => {
@@ -1398,6 +1629,16 @@
           const db = b.borrowDate || '0000/00/00';
           if (da !== db) return db.localeCompare(da);
           return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      }
+
+      function sortWishlist(list) {
+        const order = { want_borrow: 0, want_buy: 1, done: 2 };
+        return list.sort((a, b) => {
+          const oa = order[a.status] ?? 9;
+          const ob = order[b.status] ?? 9;
+          if (oa !== ob) return oa - ob;
+          return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
         });
       }
 
@@ -1417,17 +1658,21 @@
           else if (/新北市立圖書館/.test(rec.library || '')) newTaipei++;
           else other++;
         }
-        return { taipei, newTaipei, other, total: state.records.length };
+        return { taipei, newTaipei, other, total: state.records.length, wishlist: state.wishlist.length };
       }
 
       function updateStatsUI() {
         const stats = computeLibraryStats();
         dom.headerTotalCount.textContent = stats.total.toLocaleString();
+        dom.headerWishlistCount.textContent = stats.wishlist.toLocaleString();
         dom.mobileTotalCount.textContent = stats.total.toLocaleString();
+        dom.mobileWishlistCount.textContent = stats.wishlist.toLocaleString();
+        dom.homeWishlistBadge.textContent = stats.wishlist.toLocaleString();
         dom.statTaipeiCount.textContent = stats.taipei.toLocaleString();
         dom.statNewTaipeiCount.textContent = stats.newTaipei.toLocaleString();
         dom.statTotalCount.textContent = stats.total.toLocaleString();
-        dom.clearConfirmCount.textContent = stats.total.toLocaleString();
+        dom.statWishlistCount.textContent = stats.wishlist.toLocaleString();
+        dom.clearConfirmCount.textContent = (stats.total + stats.wishlist).toLocaleString();
       }
 
       async function addRecordsWithDedup(incomingRecords) {
@@ -1438,7 +1683,7 @@
           const title = normalizeText(raw.title);
           if (!title) continue;
           const rec = {
-            id: raw.id || generateId(),
+            id: raw.id || generateId('rec_'),
             title,
             author: normalizeText(raw.author || ''),
             borrowDate: formatDateYMD(raw.borrowDate) || '',
@@ -1451,7 +1696,6 @@
             createdAt: raw.createdAt || Date.now(),
           };
 
-          // Ensure ISBN vs barcode cleanliness
           if (!rec.isbn && rec.barcode && isIsbnLike(rec.barcode)) {
             rec.isbn = normalizeCode(rec.barcode);
           }
@@ -1480,6 +1724,132 @@
         return { added: toAdd.length, skippedDuplicates };
       }
 
+      function findExistingWishlistItem(title, isbn = '') {
+        const tNorm = normalizeForMatch(title);
+        const iNorm = normalizeCode(isbn);
+        return state.wishlist.find((w) => {
+          if (iNorm && isIsbnLike(iNorm) && w.isbn && normalizeCode(w.isbn) === iNorm) return true;
+          return tNorm && normalizeForMatch(w.title) === tNorm;
+        }) || null;
+      }
+
+      function hasBorrowedBook(title, isbn = '') {
+        const tNorm = normalizeForMatch(title);
+        const iNorm = normalizeCode(isbn);
+        return state.records.some((r) => {
+          if (iNorm && isIsbnLike(iNorm) && r.isbn && normalizeCode(r.isbn) === iNorm) return true;
+          if (!tNorm) return false;
+          const rNorm = normalizeForMatch(r.title);
+          return rNorm === tNorm || (tNorm.length >= 4 && (rNorm.includes(tNorm) || tNorm.includes(rNorm)));
+        });
+      }
+
+      async function upsertWishlistItem(rawItem, { autoSync = true } = {}) {
+        const title = normalizeText(rawItem.title);
+        if (!title) return null;
+        const now = Date.now();
+        const validStatus = WISH_STATUS_META[rawItem.status] ? rawItem.status : 'want_borrow';
+
+        let target = rawItem.id
+          ? state.wishlist.find((w) => w.id === rawItem.id)
+          : findExistingWishlistItem(title, rawItem.isbn || '');
+
+        if (target) {
+          target.title = title;
+          target.author = normalizeText(rawItem.author ?? target.author);
+          target.isbn = normalizeCode(rawItem.isbn ?? target.isbn);
+          target.coverUrl = rawItem.coverUrl || target.coverUrl || '';
+          target.physicalPrice = normalizeText(rawItem.physicalPrice ?? target.physicalPrice);
+          target.ebookPrice = normalizeText(rawItem.ebookPrice ?? target.ebookPrice);
+          target.productUrl = rawItem.productUrl || target.productUrl || '';
+          target.summary = rawItem.summary || target.summary || '';
+          target.status = validStatus;
+          target.note = normalizeText(rawItem.note ?? target.note);
+          target.updatedAt = rawItem.updatedAt || now;
+        } else {
+          target = {
+            id: rawItem.id || generateId('wish_'),
+            title,
+            author: normalizeText(rawItem.author || ''),
+            isbn: normalizeCode(rawItem.isbn || ''),
+            coverUrl: rawItem.coverUrl || '',
+            physicalPrice: normalizeText(rawItem.physicalPrice || ''),
+            ebookPrice: normalizeText(rawItem.ebookPrice || ''),
+            productUrl: rawItem.productUrl || '',
+            summary: rawItem.summary || '',
+            status: validStatus,
+            note: normalizeText(rawItem.note || ''),
+            createdAt: rawItem.createdAt || now,
+            updatedAt: rawItem.updatedAt || now,
+          };
+          state.wishlist.push(target);
+        }
+
+        sortWishlist(state.wishlist);
+        await StorageEngine.putWishlistItems([target]);
+        updateStatsUI();
+
+        if (autoSync && CloudSync.isConfigured() && state.syncConfig.autoPush) {
+          CloudSync.push({ silent: true });
+        }
+        return target;
+      }
+
+      async function mergeIncomingWishlist(incomingList) {
+        if (!Array.isArray(incomingList) || incomingList.length === 0) return 0;
+        let changed = 0;
+        const toSave = [];
+
+        for (const raw of incomingList) {
+          const title = normalizeText(raw && raw.title);
+          if (!title) continue;
+          const existing = (raw.id && state.wishlist.find((w) => w.id === raw.id)) || findExistingWishlistItem(title, raw.isbn || '');
+          const incomingUpdated = Number(raw.updatedAt || raw.createdAt || 0);
+
+          if (!existing) {
+            const item = {
+              id: raw.id || generateId('wish_'),
+              title,
+              author: normalizeText(raw.author || ''),
+              isbn: normalizeCode(raw.isbn || ''),
+              coverUrl: raw.coverUrl || '',
+              physicalPrice: normalizeText(raw.physicalPrice || ''),
+              ebookPrice: normalizeText(raw.ebookPrice || ''),
+              productUrl: raw.productUrl || '',
+              summary: raw.summary || '',
+              status: WISH_STATUS_META[raw.status] ? raw.status : 'want_borrow',
+              note: normalizeText(raw.note || ''),
+              createdAt: raw.createdAt || Date.now(),
+              updatedAt: incomingUpdated || Date.now(),
+            };
+            state.wishlist.push(item);
+            toSave.push(item);
+            changed++;
+          } else if (incomingUpdated > (existing.updatedAt || existing.createdAt || 0)) {
+            existing.title = title;
+            existing.author = normalizeText(raw.author || existing.author);
+            existing.isbn = normalizeCode(raw.isbn || existing.isbn);
+            existing.coverUrl = raw.coverUrl || existing.coverUrl;
+            existing.physicalPrice = normalizeText(raw.physicalPrice || existing.physicalPrice);
+            existing.ebookPrice = normalizeText(raw.ebookPrice || existing.ebookPrice);
+            existing.productUrl = raw.productUrl || existing.productUrl;
+            existing.summary = raw.summary || existing.summary;
+            existing.status = WISH_STATUS_META[raw.status] ? raw.status : existing.status;
+            existing.note = normalizeText(raw.note ?? existing.note);
+            existing.updatedAt = incomingUpdated;
+            toSave.push(existing);
+            changed++;
+          }
+        }
+
+        if (toSave.length > 0) {
+          sortWishlist(state.wishlist);
+          await StorageEngine.putWishlistItems(toSave);
+          updateStatsUI();
+        }
+        return changed;
+      }
+
       /* ===================================================================
        * 7. NETWORK FETCH WITH CORS PROXY FALLBACK & COVER RESOLUTION
        * =================================================================== */
@@ -1500,9 +1870,7 @@
         for (const buildProxy of CORS_PROXIES) {
           try {
             const text = await fetchWithTimeout(buildProxy(targetUrl), timeoutMs);
-            if (text && text.length > 200) {
-              return text;
-            }
+            if (text && text.length > 200) return text;
           } catch (err) {
             lastErr = err;
           }
@@ -1514,7 +1882,6 @@
         if (!url) return '';
         let cleaned = url.trim();
         if (cleaned.startsWith('//')) cleaned = 'https:' + cleaned;
-        // Extract inner image URL if books.com.tw uses getImage?i=...
         if (cleaned.includes('im1.book.com.tw/image/getImage') || cleaned.includes('im2.book.com.tw/image/getImage')) {
           return cleaned.replace(/&w=\d+&h=\d+/g, '&w=348&h=348');
         }
@@ -1528,10 +1895,6 @@
         return createPlaceholderCoverSvg(rec.title);
       }
 
-      /**
-       * Background book cover resolver:
-       * Priority: 1. books.com.tw -> 2. Google Books -> 3. Open Library -> 4. Placeholder SVG
-       */
       async function resolveCoverInBackground(rec, forceRefresh = false) {
         const cacheKey = buildCoverCacheKey(rec);
         if (!forceRefresh && (rec.coverUrl || state.coverMap.has(cacheKey))) {
@@ -1544,7 +1907,6 @@
           const query = rec.isbn && isIsbnLike(rec.isbn) ? rec.isbn : rec.title;
           let foundUrl = '';
 
-          // 1. Try books.com.tw search for cover image
           try {
             const searchUrl = `https://search.books.com.tw/search/query/key/${encodeURIComponent(query)}/cat/all`;
             const html = await fetchHtmlViaProxy(searchUrl, 6500);
@@ -1557,15 +1919,12 @@
               }
             }
           } catch {
-            // Continue to fallback sources
+            // fallback below
           }
 
-          // 2. Fallback: Google Books API (CORS-friendly!)
           if (!foundUrl) {
             try {
-              const gbQuery = rec.isbn && isIsbnLike(rec.isbn)
-                ? `isbn:${rec.isbn}`
-                : `intitle:${rec.title}`;
+              const gbQuery = rec.isbn && isIsbnLike(rec.isbn) ? `isbn:${rec.isbn}` : `intitle:${rec.title}`;
               const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gbQuery)}&maxResults=3`;
               const txt = await fetchWithTimeout(gbUrl, 6000);
               const data = JSON.parse(txt);
@@ -1575,24 +1934,22 @@
                 foundUrl = (links.thumbnail || links.smallThumbnail || '').replace(/^http:/, 'https:');
               }
             } catch {
-              // Continue to Open Library
+              // fallback below
             }
           }
 
-          // 3. Fallback: Open Library by ISBN
           if (!foundUrl && rec.isbn && isIsbnLike(rec.isbn)) {
             const olUrl = `https://covers.openlibrary.org/b/isbn/${rec.isbn}-M.jpg?default=false`;
             try {
               const resp = await fetch(olUrl, { method: 'HEAD' });
               if (resp.ok) foundUrl = olUrl;
             } catch {
-              // Keep placeholder
+              // keep placeholder
             }
           }
 
           if (foundUrl) {
             await StorageEngine.putCover(cacheKey, foundUrl);
-            // Update rendered images matching this cacheKey
             document.querySelectorAll(`img[data-cover-key="${CSS.escape(cacheKey)}"]`).forEach((img) => {
               img.src = foundUrl;
             });
@@ -1607,7 +1964,7 @@
       /* ===================================================================
        * 8. BOOKS.COM.TW SYNCHRONOUS SCRAPER & SUMMARY PARSER
        * =================================================================== */
-      function parseBooksSearchHtml(html, query) {
+      function parseBooksSearchHtml(html) {
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const rows = Array.from(doc.querySelectorAll('.table-searchbox .table-td, .searchbook .item, .table-searchbox tbody tr'));
         const items = [];
@@ -1633,18 +1990,15 @@
           const rawImg = imgEl ? (imgEl.getAttribute('data-src') || imgEl.getAttribute('data-original') || imgEl.getAttribute('src') || '') : '';
           const coverUrl = rawImg ? normalizeBooksCoverUrl(rawImg) : '';
 
-          // Author
           const authorLinks = Array.from(row.querySelectorAll('a[rel="go_author"], .author a, p.author a'));
           const author = authorLinks.map((a) => normalizeText(a.textContent)).filter(Boolean).join('、') || '';
 
-          // Detect physical vs e-book & price
           const rowText = normalizeText(row.textContent || '');
           const isEbook = /電子書|E0\d{8}/.test(itemId) || /電子書/.test(row.querySelector('.type, .cat, .badge')?.textContent || '');
           const priceMatch = rowText.match(/優惠價\s*(?:\d+\s*折\s*)?(\d[\d,]*)\s*元|定價\s*(\d[\d,]*)\s*元|\$\s*(\d[\d,]*)/);
           const priceNum = priceMatch ? (priceMatch[1] || priceMatch[2] || priceMatch[3]) : '';
           const priceLabel = priceNum ? `NT$ ${priceNum}` : '';
 
-          // Brief snippet if available
           const summaryEl = row.querySelector('p:not(.author), .txt_cont');
           const snippet = summaryEl ? normalizeText(summaryEl.textContent).replace(/more$/i, '').trim() : '';
 
@@ -1654,6 +2008,7 @@
             author,
             coverUrl,
             productUrl,
+            isbn: '',
             isEbook,
             physicalPrice: isEbook ? '' : priceLabel,
             ebookPrice: isEbook ? priceLabel : '',
@@ -1665,7 +2020,6 @@
           if (items.length >= 6) break;
         }
 
-        // Merge matching physical + e-book pairs with same normalized base title
         const merged = [];
         for (const item of items) {
           const baseKey = normalizeForMatch(item.title.replace(/（電子書）|\(電子書\)/g, ''));
@@ -1685,7 +2039,6 @@
             merged.push(item);
           }
         }
-
         return merged.slice(0, 3);
       }
 
@@ -1694,11 +2047,9 @@
           const html = await fetchHtmlViaProxy(item.productUrl, 7500);
           const doc = new DOMParser().parseFromString(html, 'text/html');
 
-          // Title & Author refinement
           const h1 = doc.querySelector('h1');
-          if (h1 && normalizeText(h1.textContent)) {
-            item.title = normalizeText(h1.textContent);
-          }
+          if (h1 && normalizeText(h1.textContent)) item.title = normalizeText(h1.textContent);
+
           if (!item.author) {
             const authorNodes = Array.from(doc.querySelectorAll('.type02_p003 a[href*="adv_author"], .type02_p003 li'));
             const authorLi = authorNodes.find((el) => /作者/.test(el.textContent || ''));
@@ -1707,13 +2058,13 @@
             }
           }
 
-          // Cover refinement
-          const ogImg = doc.querySelector('meta[property="og:image"]');
-          if (ogImg && ogImg.content) {
-            item.coverUrl = normalizeBooksCoverUrl(ogImg.content);
-          }
+          const bodyText = doc.body ? doc.body.textContent : '';
+          const isbnMatch = bodyText.match(/ISBN[：:\s]*(97[89]\d{10}|\d{9}[\dX])/i);
+          if (isbnMatch) item.isbn = normalizeCode(isbnMatch[1]);
 
-          // Prices: Physical & E-book
+          const ogImg = doc.querySelector('meta[property="og:image"]');
+          if (ogImg && ogImg.content) item.coverUrl = normalizeBooksCoverUrl(ogImg.content);
+
           const priceArea = doc.querySelector('.price, .prod_cont_b, .type02_p003');
           const priceText = normalizeText(priceArea ? priceArea.textContent : '');
           const saleMatch = priceText.match(/優惠價[：:\s]*(?:\d+\s*折\s*)?(\d[\d,]*)\s*元/);
@@ -1726,17 +2077,13 @@
             if (detectedPrice) item.physicalPrice = detectedPrice;
           }
 
-          // Look for sibling edition (e.g., E-book price listed on Physical book page or vice-versa)
           const versionLinks = Array.from(doc.querySelectorAll('.prod_ver a, .version a, a[href*="/products/E0"], .type02_p003 a'));
           for (const a of versionLinks) {
             const txt = normalizeText(a.textContent || '');
             if (/電子書/.test(txt)) {
               const pMatch = txt.match(/(\d[\d,]*)\s*元/);
-              if (pMatch) {
-                item.ebookPrice = `NT$ ${pMatch[1]}`;
-              } else if (!item.ebookPrice) {
-                item.ebookPrice = '有電子書版（詳見博客來）';
-              }
+              if (pMatch) item.ebookPrice = `NT$ ${pMatch[1]}`;
+              else if (!item.ebookPrice) item.ebookPrice = '有電子書版（詳見博客來）';
               const href = a.getAttribute('href');
               if (href && href.includes('/products/')) {
                 item.ebookUrl = href.startsWith('http') ? href : `https://www.books.com.tw${href}`;
@@ -1747,41 +2094,32 @@
             }
           }
 
-          // Content Summary (內容簡介) & Table of Contents (目錄)
           const sections = Array.from(doc.querySelectorAll('.mod_b.type02_m057, .grid_19 .mod_b, .bd'));
           for (const sec of sections) {
             const heading = normalizeText(sec.querySelector('h3, h2')?.textContent || '');
             const contentEl = sec.querySelector('.content');
             if (!contentEl) continue;
 
-            if (heading.includes('內容簡介') && !item.summary) {
-              item.summary = contentEl.innerText ? contentEl.innerText.trim() : normalizeText(contentEl.textContent);
-            } else if (heading.includes('內容簡介') && contentEl.textContent.trim().length > item.summary.length) {
+            if (heading.includes('內容簡介') && contentEl.textContent.trim().length > (item.summary || '').length) {
               item.summary = contentEl.textContent.replace(/\n{3,}/g, '\n\n').trim();
             }
 
             if (heading.includes('目錄') && !item.toc) {
-              // Preserve line breaks in TOC
               const clone = contentEl.cloneNode(true);
               clone.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
-              clone.querySelectorAll('p, li, div').forEach((el) => {
-                el.append('\n');
-              });
+              clone.querySelectorAll('p, li, div').forEach((el) => el.append('\n'));
               item.toc = clone.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
             }
           }
 
-          // Meta description fallback for summary
           if (!item.summary) {
             const metaDesc = doc.querySelector('meta[name="description"]');
-            if (metaDesc && metaDesc.content) {
-              item.summary = normalizeText(metaDesc.content);
-            }
+            if (metaDesc && metaDesc.content) item.summary = normalizeText(metaDesc.content);
           }
 
           item.detailLoaded = true;
         } catch {
-          // Keep whatever search-list metadata we already parsed
+          // keep search-level metadata
         }
         return item;
       }
@@ -1792,15 +2130,17 @@
           const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qParam)}&maxResults=3&langRestrict=zh-TW`;
           const txt = await fetchWithTimeout(url, 6500);
           const data = JSON.parse(txt);
-          const items = (data.items || []).map((vol) => {
+          return (data.items || []).map((vol) => {
             const info = vol.volumeInfo || {};
             const sale = vol.saleInfo || {};
             const cover = info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || '').replace(/^http:/, 'https:') : '';
             const price = sale.retailPrice ? `${sale.retailPrice.currencyCode} ${sale.retailPrice.amount}` : '';
+            const isbnObj = (info.industryIdentifiers || []).find((x) => x.type === 'ISBN_13') || (info.industryIdentifiers || [])[0];
             return {
               itemId: vol.id,
               title: info.title || query,
               author: (info.authors || []).join('、') || '未標示',
+              isbn: isbnObj ? normalizeCode(isbnObj.identifier) : '',
               coverUrl: cover,
               productUrl: `https://search.books.com.tw/search/query/key/${encodeURIComponent(info.title || query)}/cat/all`,
               physicalPrice: '請至博客來查看即時售價',
@@ -1810,7 +2150,6 @@
               isFallbackSource: true,
             };
           });
-          return items;
         } catch {
           return [];
         }
@@ -1818,54 +2157,38 @@
 
       async function fetchBooksComSummary(query) {
         const cacheKey = normalizeText(query).toLowerCase();
-        if (state.booksCache.has(cacheKey)) {
-          return state.booksCache.get(cacheKey);
-        }
+        if (state.booksCache.has(cacheKey)) return state.booksCache.get(cacheKey);
 
         const searchUrl = `https://search.books.com.tw/search/query/key/${encodeURIComponent(query)}/cat/all`;
         try {
           const html = await fetchHtmlViaProxy(searchUrl, 8500);
-          const parsedItems = parseBooksSearchHtml(html, query);
+          const parsedItems = parseBooksSearchHtml(html);
           if (parsedItems.length > 0) {
-            // Enrich top 2 items with full summary, TOC, and e-book/physical pricing in parallel
             await Promise.all(parsedItems.slice(0, 2).map((it) => enrichBooksItemDetail(it)));
             const result = { items: parsedItems, mode: 'books.com.tw', fetchedAt: Date.now() };
             state.booksCache.set(cacheKey, result);
 
-            // Cache discovered covers for matching library cards
             for (const it of parsedItems) {
               if (it.coverUrl) {
                 const key = 'title:' + normalizeForMatch(it.title);
-                if (!state.coverMap.has(key)) {
-                  StorageEngine.putCover(key, it.coverUrl);
-                }
+                if (!state.coverMap.has(key)) StorageEngine.putCover(key, it.coverUrl);
               }
             }
             return result;
           }
-          // Search succeeded but 0 hits on books.com.tw
           const emptyRes = { items: [], mode: 'books.com.tw-empty', fetchedAt: Date.now() };
           state.booksCache.set(cacheKey, emptyRes);
           return emptyRes;
         } catch (err) {
           console.warn('[Books.com.tw] Proxy scrape failed, trying Google Books fallback:', err);
           const fallbackItems = await searchGoogleBooksFallback(query);
-          const fallbackRes = { items: fallbackItems, mode: 'fallback', fetchedAt: Date.now() };
-          return fallbackRes;
+          return { items: fallbackItems, mode: 'fallback', fetchedAt: Date.now() };
         }
       }
 
       /* ===================================================================
-       * 9. UI RENDERING: STRICT 5-FIELD BOOK CARD, HOME & SEARCH VIEWS
+       * 9. UI RENDERING: STRICT 5-FIELD BOOK CARD, HOME, WISHLIST & SEARCH
        * =================================================================== */
-      /**
-       * Strictly renders ONLY the 5 required fields per PRD §2.2:
-       * 1. 書籍圖片 (clickable -> books.com.tw shortcut & custom cover modal)
-       * 2. 書名 (+ optional search-hit badge「曾借閱此書」or「同作者」)
-       * 3. 借閱日期 (YYYY/MM/DD)
-       * 4. 歸還日期 (YYYY/MM/DD or 未歸還 / 未記錄)
-       * 5. 圖書館館名
-       */
       function renderBookCard(rec, matchBadge = '') {
         const coverKey = buildCoverCacheKey(rec);
         const coverSrc = getRecordCoverUrl(rec);
@@ -1892,7 +2215,7 @@
               type="button"
               data-edit-cover="${escapeHtml(rec.id)}"
               class="relative shrink-0 w-[72px] h-[102px] sm:w-[76px] sm:h-[108px] rounded-xl overflow-hidden bg-stone-100 book-cover-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-600"
-              title="點擊開啟博客來搜書捷徑或微調書封"
+              title="點擊開啟博客來搜書捷徑、微調書封或標記想買收藏"
               aria-label="檢視或修改《${escapeHtml(rec.title)}》封面"
             >
               <img
@@ -1908,7 +2231,6 @@
 
             <!-- Fields 2 to 5 -->
             <div class="min-w-0 flex-1 flex flex-col justify-between gap-2">
-              <!-- 2. 書名 (+ optional search hit badge) -->
               <div class="space-y-1">
                 ${badgeHtml ? `<div>${badgeHtml}</div>` : ''}
                 <h3 class="text-[15px] font-bold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(rec.title)}">
@@ -1916,7 +2238,6 @@
                 </h3>
               </div>
 
-              <!-- 3. 借閱日期 & 4. 歸還日期 -->
               <dl class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
                 <div class="bg-stone-50 rounded-lg px-2 py-1 border border-stone-100">
                   <dt class="text-[10px] text-slate-400 leading-tight">借閱日期</dt>
@@ -1928,7 +2249,6 @@
                 </div>
               </dl>
 
-              <!-- 5. 圖書館館名 -->
               <div class="flex items-center gap-1.5 text-xs text-slate-600 pt-0.5">
                 <span class="w-2 h-2 rounded-full ${libDotClass} shrink-0"></span>
                 <span class="truncate font-medium" title="${escapeHtml(rec.library)}">${escapeHtml(rec.library)}</span>
@@ -1938,9 +2258,143 @@
         `;
       }
 
-      function renderHomeView() {
-        dom.homeView.classList.remove('hidden');
-        dom.searchResultsView.classList.add('hidden');
+      function renderWishlistCard(item) {
+        const meta = WISH_STATUS_META[item.status] || WISH_STATUS_META.want_borrow;
+        const placeholder = createPlaceholderCoverSvg(item.title);
+        const cover = item.coverUrl || state.coverMap.get(buildCoverCacheKey(item)) || placeholder;
+        const alreadyBorrowed = hasBorrowedBook(item.title, item.isbn);
+        const addedDate = formatDateYMD(item.createdAt) || '';
+        const tpmlUrl = `https://book.tpml.edu.tw/search?searchField=FullText&searchInput=${encodeURIComponent(item.title)}`;
+        const tphccUrl = `https://webpac.tphcc.gov.tw/toread/opac/search?q=${encodeURIComponent(item.title)}`;
+        const booksUrl = item.productUrl || `https://search.books.com.tw/search/query/key/${encodeURIComponent(item.isbn || item.title)}/cat/all`;
+        const isConfirmingDel = state.pendingDeleteWishId === item.id;
+
+        return `
+          <article class="bg-white rounded-2xl border border-stone-200/90 hover:border-amberbook-600/40 hover:shadow-md transition-all p-4 flex flex-col justify-between gap-3.5">
+            <div class="flex gap-3.5 items-start">
+              <a href="${escapeHtml(booksUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 w-[68px] h-[96px] rounded-xl overflow-hidden bg-stone-100 book-cover-shadow block">
+                <img src="${escapeHtml(cover)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${escapeHtml(placeholder)}';" />
+              </a>
+
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <!-- Badges Row -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.pillClass}">${escapeHtml(meta.label)}</span>
+                  ${alreadyBorrowed ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">✓ 圖書館已借過</span>` : ''}
+                </div>
+
+                <h3 class="text-[15px] font-bold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(item.title)}">
+                  ${escapeHtml(item.title)}
+                </h3>
+
+                ${item.author ? `<p class="text-xs text-slate-500 truncate">作者：${escapeHtml(item.author)}</p>` : ''}
+
+                ${(item.physicalPrice || item.ebookPrice) ? `
+                  <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
+                    ${item.physicalPrice ? `<span>實體：<strong>${escapeHtml(item.physicalPrice)}</strong></span>` : ''}
+                    ${item.ebookPrice ? `<span>電子：<strong class="text-amberbook-700">${escapeHtml(item.ebookPrice)}</strong></span>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            ${item.note ? `
+              <div class="rounded-xl bg-amberbook-50/70 border border-amberbook-100 px-3 py-2 text-xs text-amberbook-900 leading-relaxed">
+                <span class="font-semibold">備註：</span>${escapeHtml(item.note)}
+              </div>
+            ` : ''}
+
+            <!-- Quick Library & Bookstore Shortcuts -->
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+              <a href="${escapeHtml(tpmlUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-pine-50 hover:bg-pine-100 text-pine-800 border border-pine-100 text-center transition-colors">
+                台北市圖 ↗
+              </a>
+              <a href="${escapeHtml(tphccUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-100 text-center transition-colors">
+                新北市圖 ↗
+              </a>
+              <a href="${escapeHtml(booksUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-amberbook-50 hover:bg-amberbook-100 text-amberbook-800 border border-amberbook-200 text-center transition-colors">
+                博客來 ↗
+              </a>
+            </div>
+
+            <!-- Footer Actions: Status Switch + Edit + 2-tap Delete -->
+            <div class="pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <select data-wish-quick-status="${escapeHtml(item.id)}" aria-label="變更狀態" class="h-9 pl-2 pr-6 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-slate-700 focus:border-pine-600 focus:outline-none">
+                  <option value="want_borrow" ${item.status === 'want_borrow' ? 'selected' : ''}>想借閱</option>
+                  <option value="want_buy" ${item.status === 'want_buy' ? 'selected' : ''}>考慮購買</option>
+                  <option value="done" ${item.status === 'done' ? 'selected' : ''}>已完成</option>
+                </select>
+                ${addedDate ? `<span class="text-[11px] text-slate-400 tabular-nums hidden sm:inline">${escapeHtml(addedDate)}</span>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1">
+                ${isConfirmingDel ? `
+                  <button type="button" data-wish-del-confirm="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認刪除</button>
+                  <button type="button" data-wish-del-cancel class="px-2 py-1.5 rounded-lg bg-stone-100 text-slate-600 text-xs">取消</button>
+                ` : `
+                  <button type="button" data-wish-edit="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-stone-100 font-medium transition-colors">編輯</button>
+                  <button type="button" data-wish-del-ask="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">刪除</button>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderWishlistView() {
+        updateStatsUI();
+
+        // Update filter pills styles
+        dom.wishlistFilterBar.querySelectorAll('[data-wish-filter]').forEach((btn) => {
+          const active = btn.getAttribute('data-wish-filter') === state.wishlistFilter;
+          btn.className = active
+            ? 'touch-target px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors'
+            : 'touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors';
+        });
+
+        const filtered = state.wishlistFilter === 'all'
+          ? state.wishlist
+          : state.wishlist.filter((w) => w.status === state.wishlistFilter);
+
+        if (filtered.length === 0) {
+          dom.wishlistEmptyState.classList.remove('hidden');
+          dom.wishlistGrid.innerHTML = '';
+          dom.wishlistEmptyTitle.textContent = state.wishlist.length === 0
+            ? '待看／待買清單還是空的'
+            : '此分類目前沒有書籍';
+          return;
+        }
+
+        dom.wishlistEmptyState.classList.add('hidden');
+        dom.wishlistGrid.innerHTML = filtered.map((item) => renderWishlistCard(item)).join('');
+      }
+
+      function switchHomeTab(tab) {
+        state.activeHomeTab = tab === 'wishlist' ? 'wishlist' : 'recent';
+        const isRecent = state.activeHomeTab === 'recent';
+
+        dom.homeTabRecentBtn.className = isRecent
+          ? 'touch-target inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-white text-slate-900 text-sm font-bold shadow-sm transition-all'
+          : 'touch-target inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-sm font-semibold transition-all';
+        dom.homeTabWishlistBtn.className = !isRecent
+          ? 'touch-target inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-white text-slate-900 text-sm font-bold shadow-sm transition-all'
+          : 'touch-target inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-sm font-semibold transition-all';
+
+        dom.homeTabRecentBtn.setAttribute('aria-selected', String(isRecent));
+        dom.homeTabWishlistBtn.setAttribute('aria-selected', String(!isRecent));
+
+        dom.recentSubView.classList.toggle('hidden', !isRecent);
+        dom.wishlistSubView.classList.toggle('hidden', isRecent);
+        dom.homeSubHintText.textContent = isRecent
+          ? '依借閱日期由新到舊排列 · 點擊書封可至博客來查圖或收藏購買'
+          : '支援一鍵查詢台北市圖／新北市圖館藏預約，借過後會自動標示「已借過」';
+
+        if (isRecent) renderRecentSubView();
+        else renderWishlistView();
+      }
+
+      function renderRecentSubView() {
         updateStatsUI();
 
         if (state.records.length === 0) {
@@ -1953,18 +2407,23 @@
         dom.homeEmptyState.classList.add('hidden');
         const recent = state.records.slice(0, HOME_LIMIT);
         dom.homeCountBadge.textContent = state.records.length > HOME_LIMIT
-          ? `最近 ${HOME_LIMIT} 本（共 ${state.records.length.toLocaleString()} 筆）`
-          : `最近 ${recent.length} 本`;
+          ? `最近 ${HOME_LIMIT} 本`
+          : `${recent.length} 本`;
 
         dom.homeBooksGrid.innerHTML = recent.map((rec) => renderBookCard(rec)).join('');
 
-        // Lazily resolve missing covers for visible cards (staggered to avoid bursts)
         recent.slice(0, 12).forEach((rec, idx) => {
           const cacheKey = buildCoverCacheKey(rec);
           if (!rec.coverUrl && !state.coverMap.has(cacheKey)) {
             setTimeout(() => resolveCoverInBackground(rec), idx * 180);
           }
         });
+      }
+
+      function renderHomeView() {
+        dom.homeView.classList.remove('hidden');
+        dom.searchResultsView.classList.add('hidden');
+        switchHomeTab(state.activeHomeTab);
       }
 
       function classifyMatch(rec, rawQuery) {
@@ -1978,7 +2437,6 @@
         const barcodeCode = normalizeCode(rec.barcode);
         const isbnCode = normalizeCode(rec.isbn);
 
-        // Exact code or title match
         if (qCode.length >= 5 && ((isbnCode && isbnCode.includes(qCode)) || (barcodeCode && barcodeCode.includes(qCode)))) {
           return { matched: true, badge: 'exact', score: 100 };
         }
@@ -1989,7 +2447,6 @@
           return { matched: true, badge: 'author', score: 70 };
         }
 
-        // Multi-token AND match across title / author / library / code
         if (tokens.length > 1) {
           const haystack = `${rec.title} ${rec.author} ${rec.library} ${rec.barcode} ${rec.isbn}`.toLowerCase();
           const allHit = tokens.every((t) => haystack.includes(t));
@@ -2002,14 +2459,12 @@
         if (qNorm && libNorm.includes(qNorm)) {
           return { matched: true, badge: '', score: 40 };
         }
-
         return { matched: false, badge: '', score: 0 };
       }
 
       function renderLibrarySearchResults() {
         const total = state.searchMatches.length;
 
-        // Status badge
         if (total > 0) {
           dom.libraryStatusBadge.innerHTML = `
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -2028,7 +2483,7 @@
           dom.libraryResultsList.innerHTML = `
             <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-6 text-center">
               <p class="text-sm font-medium text-slate-700">本機圖書館借閱紀錄中查無「${escapeHtml(state.activeQuery)}」</p>
-              <p class="text-xs text-slate-500 mt-1">請參考博客來書籍摘要確認書名，或檢查是否尚未匯入最新借閱檔。</p>
+              <p class="text-xs text-slate-500 mt-1">可參考博客來書籍摘要並一鍵加入「待看／待買清單」，日後方便預約借閱或購買。</p>
             </div>
           `;
           dom.libraryPagination.classList.add('hidden');
@@ -2046,7 +2501,6 @@
           .map(({ record, badge }) => renderBookCard(record, badge))
           .join('');
 
-        // Pagination ONLY shown when > 50 items (PRD §3.1)
         if (total > SEARCH_PAGE_SIZE) {
           dom.libraryPagination.classList.remove('hidden');
           dom.pageIndicator.textContent = `第 ${state.currentPage} / ${totalPages} 頁（共 ${total.toLocaleString()} 筆）`;
@@ -2056,7 +2510,6 @@
           dom.libraryPagination.classList.add('hidden');
         }
 
-        // Trigger lazy cover resolution for first 10 visible search matches
         pageItems.slice(0, 10).forEach(({ record }, idx) => {
           const cacheKey = buildCoverCacheKey(record);
           if (!record.coverUrl && !state.coverMap.has(cacheKey)) {
@@ -2068,6 +2521,7 @@
       function renderBooksComLoading(query) {
         const directUrl = `https://search.books.com.tw/search/query/key/${encodeURIComponent(query)}/cat/all`;
         dom.booksDirectSearchLink.href = directUrl;
+        state.lastBooksItems = [];
         dom.booksComResultsContainer.innerHTML = `
           <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-5 space-y-3 animate-pulse">
             <div class="flex gap-3.5">
@@ -2090,8 +2544,9 @@
       function renderBooksComResults(result, query) {
         const directUrl = `https://search.books.com.tw/search/query/key/${encodeURIComponent(query)}/cat/all`;
         dom.booksDirectSearchLink.href = directUrl;
+        state.lastBooksItems = (result && Array.isArray(result.items)) ? result.items : [];
 
-        if (!result || !result.items || result.items.length === 0) {
+        if (state.lastBooksItems.length === 0) {
           const isFallback = result && result.mode === 'fallback';
           dom.booksComResultsContainer.innerHTML = `
             <div class="rounded-xl bg-amberbook-50/70 border border-amberbook-200 p-5 space-y-3">
@@ -2100,13 +2555,17 @@
               </p>
               <p class="text-xs text-amberbook-800/80 leading-relaxed">
                 ${isFallback
-                  ? '由於純前端架構需透過公開 CORS 代理存取博客來，目前代理暫時忙碌或受限。您可以直接點擊下方按鈕於新視窗檢視博客來完整資訊。'
+                  ? '由於純前端架構需透過公開 CORS 代理存取博客來，目前代理暫時忙碌或受限。您可以直接前往博客來查看，或先將此書名收錄到「待看／待買清單」。'
                   : '若使用館藏條碼查詢，建議改以「書名」或「ISBN」檢索以取得博客來詳細摘要。'}
               </p>
-              <a href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-sm font-semibold transition-colors">
-                於新視窗前往博客來搜尋「${escapeHtml(query)}」
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
-              </a>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <a href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+                  前往博客來搜尋 ↗
+                </a>
+                <button type="button" data-quick-save-query class="touch-target inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-pine-50 border border-pine-300 text-pine-800 text-xs sm:text-sm font-semibold transition-colors">
+                  ＋ 加入待看／待買
+                </button>
+              </div>
             </div>
           `;
           return;
@@ -2114,11 +2573,11 @@
 
         const fallbackBanner = result.mode === 'fallback'
           ? `<div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
-               博客來即時抓取暫受 CORS 代理限制，以下先顯示公開書目摘要，並提供直達博客來頁面連結。
+               博客來即時抓取暫受 CORS 代理限制，以下先顯示公開書目摘要，並提供直達博客來頁面與一鍵收藏功能。
              </div>`
           : '';
 
-        const cardsHtml = result.items.map((item, idx) => {
+        const cardsHtml = state.lastBooksItems.map((item, idx) => {
           const placeholder = createPlaceholderCoverSvg(item.title);
           const cover = item.coverUrl || placeholder;
           const physicalPrice = item.physicalPrice || '未提供 / 請見博客來';
@@ -2126,6 +2585,7 @@
           const summaryText = item.summary || '暫無重點摘要，請點擊下方博客來連結檢視完整介紹。';
           const hasToc = Boolean(item.toc && item.toc.trim());
           const tocId = `toc_panel_${idx}_${Date.now()}`;
+          const existingWish = findExistingWishlistItem(item.title, item.isbn || '');
 
           return `
             <article class="rounded-2xl border border-stone-200 bg-paper/60 p-4 space-y-3.5">
@@ -2143,7 +2603,6 @@
                   <p class="text-xs text-slate-600">
                     <span class="text-slate-400">作者：</span>${escapeHtml(item.author || '未標示')}
                   </p>
-                  <!-- Prices: Physical & E-book -->
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                     <div class="rounded-lg bg-white border border-stone-200/80 px-2.5 py-1.5">
                       <div class="text-[10px] text-slate-400">售價 - 實體書</div>
@@ -2176,21 +2635,28 @@
                   <svg class="w-4 h-4 text-slate-400 transition-transform" data-toc-icon fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
                 </button>
                 <div id="${tocId}" class="hidden px-3 pb-3 pt-1 border-t border-stone-100 text-xs text-slate-600 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
-                  ${hasToc
-                    ? escapeHtml(item.toc)
-                    : `此書於即時摘要中未附章節目錄，請點選下方連結至博客來商品頁瀏覽完整目錄。`}
+                  ${hasToc ? escapeHtml(item.toc) : '此書於即時摘要中未附章節目錄，請點選下方連結至博客來商品頁瀏覽完整目錄。'}
                 </div>
               </div>
 
-              <!-- Books.com.tw External Link (MUST open in new tab) -->
+              <!-- Action Row: 1-tap Save to Wishlist + Books.com.tw External Link -->
               <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-save-books-idx="${idx}"
+                  class="touch-target flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${existingWish
+                    ? 'bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800'
+                    : 'bg-pine-700 hover:bg-pine-800 text-white shadow-xs'}"
+                >
+                  <span>${existingWish ? `✓ 已收錄（${WISH_STATUS_META[existingWish.status]?.label || '待看'}）` : '＋ 加入待看／待買'}</span>
+                </button>
                 <a href="${escapeHtml(item.productUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-xs font-semibold shadow-xs transition-colors">
                   <span>前往博客來商品頁</span>
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
                 </a>
                 ${item.ebookUrl ? `
                   <a href="${escapeHtml(item.ebookUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-white hover:bg-amberbook-50 border border-amberbook-200 text-amberbook-700 text-xs font-semibold transition-colors">
-                    電子書頁面 ↗
+                    電子書 ↗
                   </a>
                 ` : ''}
               </div>
@@ -2219,15 +2685,11 @@
         dom.activeQueryText.textContent = query;
         state.currentPage = 1;
 
-        // Track 1 (Priority): Local Library Records
         const matches = [];
         for (const rec of state.records) {
           const res = classifyMatch(rec, query);
-          if (res.matched) {
-            matches.push({ record: rec, badge: res.badge, score: res.score });
-          }
+          if (res.matched) matches.push({ record: rec, badge: res.badge, score: res.score });
         }
-        // Keep date-desc order (newest borrow date first), breaking ties by relevance score
         matches.sort((a, b) => {
           const da = a.record.borrowDate || '0000/00/00';
           const db = b.record.borrowDate || '0000/00/00';
@@ -2238,10 +2700,9 @@
         state.searchMatches = matches;
         renderLibrarySearchResults();
 
-        // Track 2 (Synchronous): Books.com.tw Summary
         renderBooksComLoading(query);
         const booksResult = await fetchBooksComSummary(query);
-        if (seq !== state.searchRequestSeq) return; // Discard stale responses
+        if (seq !== state.searchRequestSeq) return;
         renderBooksComResults(booksResult, query);
       }
 
@@ -2265,27 +2726,23 @@
        * 10. FILE PARSING ENGINE (XLSX / XLS / HTML-XLS / CSV / JSON + Big5)
        * =================================================================== */
       function decodeTextAutoEncoding(uint8Array) {
-        // UTF-8 BOM check
         if (uint8Array.length >= 3 && uint8Array[0] === 0xEF && uint8Array[1] === 0xBB && uint8Array[2] === 0xBF) {
           return new TextDecoder('utf-8').decode(uint8Array.subarray(3));
         }
 
-        // Sniff declared HTML charset (e.g. Big5)
         const headAscii = new TextDecoder('latin1').decode(uint8Array.subarray(0, Math.min(2048, uint8Array.length)));
         const charsetMatch = headAscii.match(/charset\s*=\s*["']?\s*([a-zA-Z0-9\-_]+)/i);
         if (charsetMatch && /big5|cp950|ms950/i.test(charsetMatch[1])) {
           try {
             return new TextDecoder('big5').decode(uint8Array);
           } catch {
-            // fallback below
+            // fallback
           }
         }
 
-        // Try strict UTF-8 first
         try {
           return new TextDecoder('utf-8', { fatal: true }).decode(uint8Array);
         } catch {
-          // Fallback to Big5 for Traditional Chinese Windows CSV / Taipei HTML-XLS
           try {
             return new TextDecoder('big5').decode(uint8Array);
           } catch {
@@ -2324,25 +2781,11 @@
               field += ch;
             }
           } else {
-            if (ch === '"') {
-              inQuotes = true;
-            } else if (ch === ',') {
-              row.push(field.trim());
-              field = '';
-            } else if (ch === '\r' && next === '\n') {
-              row.push(field.trim());
-              rows.push(row);
-              row = [];
-              field = '';
-              i++;
-            } else if (ch === '\n' || ch === '\r') {
-              row.push(field.trim());
-              rows.push(row);
-              row = [];
-              field = '';
-            } else {
-              field += ch;
-            }
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { row.push(field.trim()); field = ''; }
+            else if (ch === '\r' && next === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
+            else field += ch;
           }
         }
         if (field.length > 0 || row.length > 0) {
@@ -2352,14 +2795,9 @@
         return rows.filter((r) => r.some((cell) => cell !== ''));
       }
 
-      /**
-       * Parses Taipei Public Library HTML-disguised .xls files.
-       * Strictly filters out outer wrapper tables and reads ONLY innermost data tables.
-       */
       function parseHtmlTableToMatrices(htmlText) {
         const doc = new DOMParser().parseFromString(htmlText, 'text/html');
         const allTables = Array.from(doc.querySelectorAll('table'));
-        // Filter out outer wrapper tables that contain nested <table> elements
         const innermostTables = allTables.filter((tbl) => tbl.querySelector('table') === null);
         const candidateTables = innermostTables.length > 0 ? innermostTables : allTables;
 
@@ -2370,9 +2808,7 @@
           const matrix = trs.map((tr) =>
             Array.from(tr.querySelectorAll('th, td')).map((cell) => normalizeText(cell.textContent))
           ).filter((r) => r.some((c) => c !== ''));
-          if (matrix.length >= 2) {
-            matrices.push(matrix);
-          }
+          if (matrix.length >= 2) matrices.push(matrix);
         }
         return matrices;
       }
@@ -2395,10 +2831,7 @@
           for (const kw of keywords) {
             const kwClean = kw.toLowerCase().replace(/\s+/g, '');
             if (cleaned === kwClean || cleaned.includes(kwClean)) {
-              // Guard: do not map "到期日" / "應還日期" as actual returnDate unless explicitly "歸還" / "還書"
-              if (field === 'returnDate' && /到期|應還/.test(cleaned) && !/歸還|還書/.test(cleaned)) {
-                continue;
-              }
+              if (field === 'returnDate' && /到期|應還/.test(cleaned) && !/歸還|還書/.test(cleaned)) continue;
               return field;
             }
           }
@@ -2409,7 +2842,6 @@
       function extractRecordsFromMatrix(matrix, filename, systemHint) {
         if (!Array.isArray(matrix) || matrix.length < 2) return [];
 
-        // Locate the header row within the first 15 rows
         let headerRowIdx = -1;
         let colMap = {};
         let bestScore = 0;
@@ -2433,11 +2865,8 @@
           }
         }
 
-        if (headerRowIdx === -1 || colMap.title === undefined) {
-          return [];
-        }
+        if (headerRowIdx === -1 || colMap.title === undefined) return [];
 
-        // Also detect library system from header/banner text above headerRowIdx
         let effectiveHint = systemHint;
         if (!effectiveHint) {
           const preamble = matrix.slice(0, headerRowIdx + 1).flat().join(' ');
@@ -2451,13 +2880,9 @@
           if (!row || row.length === 0) continue;
 
           let rawTitle = normalizeText(row[colMap.title] ?? '');
-          if (!rawTitle) continue;
-          // Skip repeated header rows or summary footer rows
-          if (/^(書名|題名|總計|合計|共計)/.test(rawTitle)) continue;
+          if (!rawTitle || /^(書名|題名|總計|合計|共計)/.test(rawTitle)) continue;
 
           let author = colMap.author !== undefined ? normalizeText(row[colMap.author] ?? '') : '';
-
-          // Split "書名 / 作者" pattern common in Taipei library exports
           if (!author && rawTitle.includes(' / ')) {
             const [tPart, ...aParts] = rawTitle.split(' / ');
             if (tPart.trim()) {
@@ -2494,16 +2919,17 @@
         const arrayBuffer = await file.arrayBuffer();
         const uint8 = new Uint8Array(arrayBuffer);
 
-        // 1. JSON Backup file
         if (lower.endsWith('.json')) {
           const text = decodeTextAutoEncoding(uint8);
           const parsed = JSON.parse(text);
           const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : []);
-          // Restore embedded covers map if present in JSON backup
           if (parsed && parsed.covers && typeof parsed.covers === 'object') {
             for (const [k, v] of Object.entries(parsed.covers)) {
               if (k && v) await StorageEngine.putCover(k, v);
             }
+          }
+          if (parsed && Array.isArray(parsed.wishlist)) {
+            await mergeIncomingWishlist(parsed.wishlist);
           }
           return arr.map((item) => ({
             ...item,
@@ -2512,7 +2938,6 @@
           }));
         }
 
-        // 2. HTML-disguised .xls or .html (Taipei Public Library common format)
         if (isHtmlDisguisedFile(uint8, filename)) {
           const htmlText = decodeTextAutoEncoding(uint8);
           const matrices = parseHtmlTableToMatrices(htmlText);
@@ -2523,14 +2948,12 @@
           return records;
         }
 
-        // 3. CSV / TSV text file (UTF-8 & Big5 auto-detect)
         if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
           const text = decodeTextAutoEncoding(uint8);
           const matrix = parseCsvTextToMatrix(text);
           return extractRecordsFromMatrix(matrix, filename, systemHint);
         }
 
-        // 4. Standard .xlsx and legacy binary .xls via SheetJS (array + binary dual mode)
         if (typeof XLSX === 'undefined') {
           throw new Error('SheetJS 函式庫尚未載入完成，請確認網路連線後重試');
         }
@@ -2539,7 +2962,6 @@
         try {
           workbook = XLSX.read(uint8, { type: 'array', cellDates: true });
         } catch {
-          // Fallback to binary string mode for older .xls exports
           let binaryStr = '';
           const chunk = 0x8000;
           for (let i = 0; i < uint8.length; i += chunk) {
@@ -2548,18 +2970,14 @@
           workbook = XLSX.read(binaryStr, { type: 'binary', cellDates: true });
         }
 
-        if (!workbook || !workbook.SheetNames || workbook.SheetNames.length === 0) {
-          return [];
-        }
+        if (!workbook || !workbook.SheetNames || workbook.SheetNames.length === 0) return [];
 
         let allExtracted = [];
         for (const sheetName of workbook.SheetNames) {
-          // Skip stats-only sheet when re-importing our own exported consolidated workbook
-          if (/^統計摘要$/.test(sheetName.trim())) continue;
+          if (/^(統計摘要|待看待買清單)$/.test(sheetName.trim())) continue;
           const sheet = workbook.Sheets[sheetName];
           const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
-          const extracted = extractRecordsFromMatrix(matrix, filename, systemHint);
-          allExtracted = allExtracted.concat(extracted);
+          allExtracted = allExtracted.concat(extractRecordsFromMatrix(matrix, filename, systemHint));
         }
         return allExtracted;
       }
@@ -2605,34 +3023,27 @@
         } else {
           dom.importStatusBox.className = 'mt-3 rounded-xl p-3.5 text-sm border bg-amber-50 border-amber-200 text-amber-900 space-y-1';
           dom.importStatusBox.innerHTML = `
-            <div class="font-semibold">未新增任何紀錄</div>
+            <div class="font-semibold">未新增任何借閱紀錄</div>
             <div class="text-xs text-amber-800">${escapeHtml(errors.join('；') || '請確認檔案內含書名與借閱日期欄位。')}</div>
           `;
           showToast('匯入未新增紀錄，請檢視狀態說明', 'warning');
         }
 
-        // Refresh active view
-        if (state.activeQuery) {
-          executeDualTrackSearch(state.activeQuery);
-        } else {
-          renderHomeView();
-        }
+        if (state.activeQuery) executeDualTrackSearch(state.activeQuery);
+        else renderHomeView();
         dom.batchFileInput.value = '';
 
-        // Auto-push to Google Drive when configured
         if (totalAdded > 0 && CloudSync.isConfigured() && state.syncConfig.autoPush) {
           CloudSync.push({ silent: false });
         }
       }
 
       /* ===================================================================
-       * 11. EXPORT ENGINE (Consolidated Excel .xlsx, JSON Backup, CSV)
+       * 11. EXPORT ENGINE (3-Sheet Excel .xlsx, JSON Backup, CSV)
        * =================================================================== */
       function calcDisplayWidth(str) {
         let width = 0;
-        for (const ch of String(str || '')) {
-          width += ch.charCodeAt(0) > 255 ? 2 : 1;
-        }
+        for (const ch of String(str || '')) width += ch.charCodeAt(0) > 255 ? 2 : 1;
         return width;
       }
 
@@ -2643,8 +3054,8 @@
       }
 
       function exportConsolidatedExcel() {
-        if (state.records.length === 0) {
-          showToast('目前沒有可匯出的借閱紀錄', 'warning');
+        if (state.records.length === 0 && state.wishlist.length === 0) {
+          showToast('目前沒有可匯出的借閱紀錄或待看清單', 'warning');
           return;
         }
         if (typeof XLSX === 'undefined') {
@@ -2652,6 +3063,7 @@
           return;
         }
 
+        // Sheet 1: 雙北借閱總表
         const sorted = sortRecordsByDateDesc([...state.records]);
         const headers = ['序號', '書名', '借閱日期', '歸還日期', '圖書館館名', '作者', '館藏條碼', 'ISBN', '資料來源'];
         const rows = sorted.map((rec, i) => [
@@ -2665,11 +3077,7 @@
           rec.isbn || '',
           rec.source || '',
         ]);
-
-        const sheet1Data = [headers, ...rows];
-        const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
-
-        // Auto column widths with sensible caps
+        const ws1 = XLSX.utils.aoa_to_sheet([headers, ...rows]);
         const maxWidths = headers.map((h) => calcDisplayWidth(h) + 4);
         for (const r of rows) {
           r.forEach((cell, idx) => {
@@ -2689,18 +3097,44 @@
           ...(stats.other > 0 ? [['其他 / 未分類圖書館', stats.other]] : []),
           ['總計借閱冊數', stats.total],
           ['', ''],
+          ['待看／待買清單冊數', stats.wishlist],
           ['匯出時間', nowStr],
         ];
         const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
         ws2['!cols'] = [{ wch: 28 }, { wch: 22 }];
 
+        // Sheet 3: 待看待買清單
+        const wHeaders = ['序號', '狀態', '書名', '作者', '實體書售價', '電子書售價', '備註', '是否曾借閱', '加入日期', '博客來連結'];
+        const wRows = sortWishlist([...state.wishlist]).map((w, i) => [
+          i + 1,
+          WISH_STATUS_META[w.status]?.label || '想借閱',
+          w.title,
+          w.author || '',
+          w.physicalPrice || '',
+          w.ebookPrice || '',
+          w.note || '',
+          hasBorrowedBook(w.title, w.isbn) ? '是' : '否',
+          formatDateYMD(w.createdAt) || '',
+          w.productUrl || '',
+        ]);
+        const ws3 = XLSX.utils.aoa_to_sheet([wHeaders, ...wRows]);
+        const wWidths = wHeaders.map((h) => calcDisplayWidth(h) + 4);
+        for (const r of wRows) {
+          r.forEach((cell, idx) => {
+            const w = Math.min(calcDisplayWidth(cell) + 3, idx === 2 ? 40 : 32);
+            if (w > wWidths[idx]) wWidths[idx] = w;
+          });
+        }
+        ws3['!cols'] = wWidths.map((wch) => ({ wch: Math.max(wch, 8) }));
+
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws1, '雙北借閱總表');
         XLSX.utils.book_append_sheet(wb, ws2, '統計摘要');
+        XLSX.utils.book_append_sheet(wb, ws3, '待看待買清單');
 
         const fileName = `雙北圖書館借閱總表_${getTimestampTag()}.xlsx`;
         XLSX.writeFile(wb, fileName);
-        showToast(`已匯出整合 Excel：${fileName}`, 'success');
+        showToast(`已匯出整合 Excel（含待看清單）：${fileName}`, 'success');
       }
 
       function downloadBlob(content, mimeType, filename) {
@@ -2716,23 +3150,25 @@
       }
 
       function exportJsonBackup() {
-        if (state.records.length === 0) {
-          showToast('目前沒有可備份的借閱紀錄', 'warning');
+        if (state.records.length === 0 && state.wishlist.length === 0) {
+          showToast('目前沒有可備份的資料', 'warning');
           return;
         }
         const coversObj = {};
         state.coverMap.forEach((v, k) => { coversObj[k] = v; });
         const payload = {
           app: 'TaipeiDualLibraryManager',
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           count: state.records.length,
+          wishlistCount: state.wishlist.length,
           records: state.records,
+          wishlist: state.wishlist,
           covers: coversObj,
         };
         const filename = `雙北圖書管理備份_${getTimestampTag()}.json`;
         downloadBlob(JSON.stringify(payload, null, 2), 'application/json;charset=utf-8', filename);
-        showToast(`已匯出 JSON 備份（${state.records.length} 筆）`, 'success');
+        showToast(`已匯出 JSON 備份（借閱 ${state.records.length} 筆、待看 ${state.wishlist.length} 本）`, 'success');
       }
 
       function exportCsvFile() {
@@ -2743,22 +3179,13 @@
         const headers = ['序號', '書名', '借閱日期', '歸還日期', '圖書館館名', '作者', '館藏條碼', 'ISBN', '資料來源'];
         const escCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
         const lines = [headers.map(escCsv).join(',')];
-        const sorted = sortRecordsByDateDesc([...state.records]);
-        sorted.forEach((rec, i) => {
+        sortRecordsByDateDesc([...state.records]).forEach((rec, i) => {
           lines.push([
-            i + 1,
-            rec.title,
-            rec.borrowDate || '',
-            rec.returnDate || '未歸還 / 未記錄',
-            rec.library || '',
-            rec.author || '',
-            rec.barcode || '',
-            rec.isbn || '',
-            rec.source || '',
+            i + 1, rec.title, rec.borrowDate || '', rec.returnDate || '未歸還 / 未記錄',
+            rec.library || '', rec.author || '', rec.barcode || '', rec.isbn || '', rec.source || '',
           ].map(escCsv).join(','));
         });
         const filename = `雙北圖書館借閱紀錄_${getTimestampTag()}.csv`;
-        // Prefix UTF-8 BOM so Windows Excel renders Traditional Chinese cleanly
         downloadBlob('\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8', filename);
         showToast(`已匯出 CSV：${filename}`, 'success');
       }
@@ -2776,8 +3203,7 @@
               const canvas = document.createElement('canvas');
               canvas.width = Math.round(img.width * scale);
               canvas.height = Math.round(img.height * scale);
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
               resolve(canvas.toDataURL('image/jpeg', 0.82));
             };
             img.onerror = () => reject(new Error('圖片載入失敗'));
@@ -2847,19 +3273,12 @@
         const text = normalizeText(rawText || '');
         if (!text) return '';
 
-        // 1. Check if an ISBN-13 / ISBN-10 appears in the OCR text
         const isbnMatch = text.match(/(?:ISBN[-:\s]*)?(97[89][-\s]?\d{1,5}[-\s]?\d{1,7}[-\s]?\d{1,7}[-\s]?\d)/i);
-        if (isbnMatch) {
-          return normalizeCode(isbnMatch[1]);
-        }
+        if (isbnMatch) return normalizeCode(isbnMatch[1]);
 
-        // 2. Check for long library barcode (e.g. 8-14 digits)
         const barcodeMatch = text.match(/\b(\d{8,14})\b/);
-        if (barcodeMatch && text.replace(/\d/g, '').trim().length < 3) {
-          return barcodeMatch[1];
-        }
+        if (barcodeMatch && text.replace(/\d/g, '').trim().length < 3) return barcodeMatch[1];
 
-        // 3. Extract cleanest meaningful Chinese/English title line
         const lines = rawText
           .split(/\r?\n/)
           .map((l) => l.replace(/[^\u4e00-\u9fffA-Za-z0-9：:·\- ]/g, ' ').replace(/\s+/g, ' ').trim())
@@ -2867,15 +3286,11 @@
 
         if (lines.length === 0) return text.slice(0, 24);
 
-        // Prefer line with highest Chinese character density & reasonable title length
         lines.sort((a, b) => {
           const cjkA = (a.match(/[\u4e00-\u9fff]/g) || []).length;
           const cjkB = (b.match(/[\u4e00-\u9fff]/g) || []).length;
-          const scoreA = cjkA * 2 + Math.min(a.length, 18);
-          const scoreB = cjkB * 2 + Math.min(b.length, 18);
-          return scoreB - scoreA;
+          return (cjkB * 2 + Math.min(b.length, 18)) - (cjkA * 2 + Math.min(a.length, 18));
         });
-
         return lines[0].slice(0, 32);
       }
 
@@ -2894,7 +3309,6 @@
             el.src = previewUrl;
           });
 
-          // Stage 1: Barcode Detection
           const barcodeHit = await detectBarcodeFromSource(img);
           if (barcodeHit && barcodeHit.value) {
             setScannerStatus(`條碼偵測成功：${barcodeHit.value}`, `格式：${barcodeHit.format}，立即查詢中…`, 1, previewUrl);
@@ -2906,7 +3320,6 @@
             return;
           }
 
-          // Stage 2: OCR Fallback (Tesseract.js Traditional Chinese + English)
           setScannerStatus('階段 2/2：未偵測到條碼，啟動書封 OCR 文字辨識…', '首次啟動需下載繁體中文語言模型，請稍候', 0.25, previewUrl);
           const Tesseract = await ensureTesseractLoaded();
 
@@ -2957,7 +3370,6 @@
           dom.scannerActionButtons.classList.add('hidden');
           setScannerStatus('後鏡頭已啟動', '將書背條碼對準框線自動掃描，或點擊「拍攝此畫面辨識」進行書封 OCR');
 
-          // Live barcode polling when BarcodeDetector is available
           if (typeof window.BarcodeDetector !== 'undefined') {
             state.cameraScanTimer = setInterval(async () => {
               if (!state.cameraStream || dom.cameraVideo.readyState < 2) return;
@@ -2970,7 +3382,7 @@
               }
             }, 450);
           }
-        } catch (err) {
+        } catch {
           showToast('無法開啟相機（請確認權限或改用拍照／選圖功能）', 'warning');
         }
       }
@@ -3001,7 +3413,7 @@
       }
 
       /* ===================================================================
-       * 12.5 GOOGLE APPS SCRIPT CLOUD SYNC ENGINE
+       * 12.5 GOOGLE APPS SCRIPT CLOUD SYNC ENGINE (Records + Wishlist)
        * =================================================================== */
       const CloudSync = {
         loadConfig() {
@@ -3018,7 +3430,7 @@
               };
             }
           } catch {
-            // ignore storage errors
+            // ignore
           }
         },
 
@@ -3048,7 +3460,6 @@
               state.syncConfig.autoPull = true;
               state.syncConfig.autoPush = payload.autoPush !== false;
               this.saveConfig();
-              // Clean sensitive hash immediately from URL bar
               if (window.history && window.history.replaceState) {
                 window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
               }
@@ -3152,8 +3563,9 @@
               throw new Error((data && data.error) || '驗證失敗，請檢查同步密碼與部署權限');
             }
             this.saveConfig();
-            const cloudInfo = data.count > 0
-              ? `雲端目前存有 ${Number(data.count).toLocaleString()} 筆紀錄（更新時間：${this.formatSyncTime(data.updatedAt)}）。`
+            const wCount = Number(data.wishlistCount || 0);
+            const cloudInfo = (data.count > 0 || wCount > 0)
+              ? `雲端目前存有借閱 ${Number(data.count || 0).toLocaleString()} 筆、待看清單 ${wCount.toLocaleString()} 本（更新時間：${this.formatSyncTime(data.updatedAt)}）。`
               : '雲端目前尚無紀錄，您可以點選「立即上傳至雲端」建立首份同步檔。';
             this.setStatusBox(`✓ 連線測試成功並已儲存設定！${cloudInfo}`, 'success');
             showToast('Google 雲端同步設定完成', 'success');
@@ -3177,16 +3589,16 @@
             this.saveConfig();
           }
 
-          if (state.records.length === 0) {
+          if (state.records.length === 0 && state.wishlist.length === 0) {
             if (!silent) {
-              this.setStatusBox('本機目前無借閱紀錄，為避免誤清空雲端資料已略過上傳。若要取得資料請點「從雲端拉取最新」。', 'warning');
-              showToast('本機無紀錄，已略過上傳以保護雲端資料', 'warning');
+              this.setStatusBox('本機目前無借閱紀錄或待看清單，為避免誤清空雲端資料已略過上傳。若要取得資料請點「從雲端拉取最新」。', 'warning');
+              showToast('本機無資料，已略過上傳以保護雲端檔案', 'warning');
             }
             return false;
           }
 
           this.setBusy(true, '上傳中…');
-          if (!silent) this.setStatusBox(`正在上傳 ${state.records.length.toLocaleString()} 筆紀錄至 Google 雲端硬碟…`, 'info');
+          if (!silent) this.setStatusBox(`正在上傳借閱 ${state.records.length.toLocaleString()} 筆與待看清單 ${state.wishlist.length.toLocaleString()} 本至 Google 雲端…`, 'info');
 
           try {
             const coversObj = {};
@@ -3195,10 +3607,10 @@
             const payload = {
               token: state.syncConfig.token,
               records: state.records,
+              wishlist: state.wishlist,
               covers: coversObj,
             };
 
-            // Use text/plain to send CORS simple request (prevents Apps Script OPTIONS preflight rejection)
             const resp = await fetch(state.syncConfig.url, {
               method: 'POST',
               redirect: 'follow',
@@ -3207,19 +3619,15 @@
             });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const data = await resp.json();
-            if (!data || !data.ok) {
-              throw new Error((data && data.error) || '上傳遭到拒絕');
-            }
+            if (!data || !data.ok) throw new Error((data && data.error) || '上傳遭到拒絕');
 
             state.syncConfig.lastSyncAt = data.updatedAt || new Date().toISOString();
             this.saveConfig();
-            this.setStatusBox(`✓ 已成功上傳 ${Number(data.count || state.records.length).toLocaleString()} 筆紀錄至 Google 雲端硬碟（${this.formatSyncTime(state.syncConfig.lastSyncAt)}）。手機開啟網頁即可自動查詢！`, 'success');
-            showToast(`已同步上傳 ${state.records.length.toLocaleString()} 筆紀錄至 Google 雲端`, 'success');
+            this.setStatusBox(`✓ 已成功上傳（借閱 ${state.records.length.toLocaleString()} 筆、待看清單 ${state.wishlist.length.toLocaleString()} 本，時間：${this.formatSyncTime(state.syncConfig.lastSyncAt)}）。`, 'success');
+            if (!silent) showToast(`已同步上傳至 Google 雲端（借閱 ${state.records.length} 筆、待看 ${state.wishlist.length} 本）`, 'success');
             return true;
           } catch (err) {
-            if (!silent) {
-              this.setStatusBox(`上傳失敗：${err.message || '網路異常'}`, 'error');
-            }
+            if (!silent) this.setStatusBox(`上傳失敗：${err.message || '網路異常'}`, 'error');
             showToast('雲端上傳失敗：' + (err.message || '請稍後重試'), 'error');
             return false;
           } finally {
@@ -3238,7 +3646,7 @@
           }
 
           this.setBusy(true, '拉取中…');
-          if (!silent) this.setStatusBox('正在從 Google 雲端硬碟拉取最新借閱紀錄…', 'info');
+          if (!silent) this.setStatusBox('正在從 Google 雲端硬碟拉取最新借閱紀錄與待看清單…', 'info');
 
           try {
             const sep = state.syncConfig.url.includes('?') ? '&' : '?';
@@ -3246,37 +3654,38 @@
             const resp = await fetch(getUrl, { method: 'GET', redirect: 'follow' });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const data = await resp.json();
-            if (!data || !data.ok) {
-              throw new Error((data && data.error) || '讀取雲端資料失敗');
-            }
+            if (!data || !data.ok) throw new Error((data && data.error) || '讀取雲端資料失敗');
 
-            // Merge covers first
             if (data.covers && typeof data.covers === 'object') {
               for (const [k, v] of Object.entries(data.covers)) {
-                if (k && v && !state.coverMap.has(k)) {
-                  await StorageEngine.putCover(k, v);
-                }
+                if (k && v && !state.coverMap.has(k)) await StorageEngine.putCover(k, v);
               }
             }
 
             const cloudRecords = Array.isArray(data.records) ? data.records : [];
+            const cloudWishlist = Array.isArray(data.wishlist) ? data.wishlist : [];
+
             const { added } = await addRecordsWithDedup(cloudRecords);
+            const wishChanged = await mergeIncomingWishlist(cloudWishlist);
 
             state.syncConfig.lastSyncAt = data.updatedAt || new Date().toISOString();
             this.saveConfig();
 
-            if (added > 0) {
+            if (added > 0 || wishChanged > 0) {
               if (state.activeQuery) executeDualTrackSearch(state.activeQuery);
               else renderHomeView();
             }
 
-            const msg = added > 0
-              ? `✓ 同步完成！從雲端新增了 ${added.toLocaleString()} 筆最新紀錄（本機共 ${state.records.length.toLocaleString()} 筆）。`
-              : `✓ 已是最新狀態（雲端 ${cloudRecords.length.toLocaleString()} 筆，本機共 ${state.records.length.toLocaleString()} 筆）。`;
+            const msg = (added > 0 || wishChanged > 0)
+              ? `✓ 同步完成！新增借閱 ${added.toLocaleString()} 筆、更新待看清單 ${wishChanged.toLocaleString()} 本。`
+              : `✓ 已是最新狀態（借閱 ${state.records.length.toLocaleString()} 筆、待看清單 ${state.wishlist.length.toLocaleString()} 本）。`;
 
             this.setStatusBox(msg, 'success');
-            if (!silent || added > 0) {
-              showToast(added > 0 ? `已從 Google 雲端同步 ${added} 筆新紀錄` : '雲端借閱紀錄已是最新', 'success');
+            if (!silent || added > 0 || wishChanged > 0) {
+              const toastText = (added > 0 || wishChanged > 0)
+                ? `已從 Google 雲端同步（新增借閱 ${added} 筆、待看 ${wishChanged} 本）`
+                : '雲端借閱紀錄與清單已是最新';
+              showToast(toastText, 'success');
             }
             return true;
           } catch (err) {
@@ -3324,7 +3733,7 @@
               document.execCommand('copy');
               ta.remove();
             }
-            this.setStatusBox('✓ 已複製手機快速設定連結！將連結傳到手機 LINE 點開，即可自動套用同步設定並拉取所有借閱紀錄（網址內密鑰於載入後會自動清除）。', 'success');
+            this.setStatusBox('✓ 已複製手機快速設定連結！將連結傳到手機 LINE 點開，即可自動套用同步設定並拉取所有借閱紀錄與待看清單。', 'success');
             showToast('已複製手機快速設定連結，請傳至手機開啟', 'success', 4200);
           } catch {
             this.setStatusBox('瀏覽器限制自動複製，請改於手機端手動貼上 Apps Script 網址與密碼。', 'warning');
@@ -3333,11 +3742,7 @@
 
         clearConfig() {
           state.syncConfig = { url: '', token: '', autoPull: true, autoPush: true, lastSyncAt: '' };
-          try {
-            localStorage.removeItem(LS_SYNC_CONFIG_KEY);
-          } catch {
-            // ignore
-          }
+          try { localStorage.removeItem(LS_SYNC_CONFIG_KEY); } catch {}
           dom.syncStatusBox.classList.add('hidden');
           this.updateUI();
           showToast('已清除此裝置的 Google 雲端同步設定（不影響本機或雲端資料）', 'info');
@@ -3345,8 +3750,10 @@
       };
 
       /* ===================================================================
-       * 13. MODALS MANAGEMENT (Manage, Cover Edit, Scanner)
+       * 13. MODALS MANAGEMENT (Manage, Cover Edit, Scanner, Wishlist)
        * =================================================================== */
+      const ALL_MODAL_IDS = ['manageModal', 'coverModal', 'scannerModal', 'wishlistModal'];
+
       function openModal(modalId) {
         const el = $(modalId);
         if (!el) return;
@@ -3358,21 +3765,17 @@
         const el = $(modalId);
         if (!el) return;
         el.classList.add('hidden');
-        if (modalId === 'scannerModal') {
-          stopLiveCamera();
-        }
+        if (modalId === 'scannerModal') stopLiveCamera();
         if (modalId === 'manageModal') {
           dom.clearDataStep1.classList.remove('hidden');
           dom.clearDataStep2.classList.add('hidden');
         }
-        const anyOpen = ['manageModal', 'coverModal', 'scannerModal'].some((id) => !$(id).classList.contains('hidden'));
-        if (!anyOpen) {
-          document.body.style.overflow = '';
-        }
+        const anyOpen = ALL_MODAL_IDS.some((id) => !$(id).classList.contains('hidden'));
+        if (!anyOpen) document.body.style.overflow = '';
       }
 
       function closeTopOpenModal() {
-        for (const id of ['scannerModal', 'coverModal', 'manageModal']) {
+        for (const id of ['wishlistModal', 'scannerModal', 'coverModal', 'manageModal']) {
           if (!$(id).classList.contains('hidden')) {
             closeModal(id);
             return true;
@@ -3400,9 +3803,51 @@
         if (tab === 'manual' && !dom.manualBorrowDate.value) {
           dom.manualBorrowDate.value = new Date().toISOString().slice(0, 10);
         }
-        if (tab === 'sync') {
-          CloudSync.updateUI();
-        }
+        if (tab === 'sync') CloudSync.updateUI();
+      }
+
+      function setWishlistStatusChoice(status) {
+        state.editingWishlistStatus = WISH_STATUS_META[status] ? status : 'want_borrow';
+        dom.wishlistStatusChoiceGroup.querySelectorAll('[data-wish-status-choice]').forEach((btn) => {
+          const val = btn.getAttribute('data-wish-status-choice');
+          const active = val === state.editingWishlistStatus;
+          if (active && val === 'want_borrow') {
+            btn.className = 'touch-target px-2.5 py-2.5 rounded-xl border-2 border-pine-600 bg-pine-50 text-pine-900 text-xs sm:text-sm font-semibold transition-all';
+          } else if (active && val === 'want_buy') {
+            btn.className = 'touch-target px-2.5 py-2.5 rounded-xl border-2 border-amberbook-600 bg-amberbook-50 text-amberbook-900 text-xs sm:text-sm font-semibold transition-all';
+          } else if (active) {
+            btn.className = 'touch-target px-2.5 py-2.5 rounded-xl border-2 border-slate-700 bg-stone-100 text-slate-900 text-xs sm:text-sm font-semibold transition-all';
+          } else {
+            btn.className = 'touch-target px-2.5 py-2.5 rounded-xl border border-stone-200 bg-white text-slate-600 hover:bg-stone-50 text-xs sm:text-sm font-medium transition-all';
+          }
+        });
+      }
+
+      function openWishlistModal(prefill = {}) {
+        dom.wishlistFormError.classList.add('hidden');
+        const existing = prefill.id
+          ? state.wishlist.find((w) => w.id === prefill.id)
+          : (prefill.title ? findExistingWishlistItem(prefill.title, prefill.isbn || '') : null);
+
+        state.editingWishlistId = existing ? existing.id : null;
+        dom.wishlistModalTitle.textContent = existing ? '編輯待看／待買書單' : '加入待看／待買清單';
+
+        dom.wishTitleInput.value = prefill.title ?? existing?.title ?? '';
+        dom.wishAuthorInput.value = prefill.author ?? existing?.author ?? '';
+        dom.wishIsbnInput.value = prefill.isbn ?? existing?.isbn ?? '';
+        dom.wishNoteInput.value = prefill.note ?? existing?.note ?? '';
+        dom.wishPhysicalPriceInput.value = prefill.physicalPrice ?? existing?.physicalPrice ?? '';
+        dom.wishEbookPriceInput.value = prefill.ebookPrice ?? existing?.ebookPrice ?? '';
+        dom.wishCoverUrlInput.value = prefill.coverUrl ?? existing?.coverUrl ?? '';
+        dom.wishProductUrlInput.value = prefill.productUrl ?? existing?.productUrl ?? '';
+        dom.wishSummaryInput.value = prefill.summary ?? existing?.summary ?? '';
+
+        setWishlistStatusChoice(prefill.status || existing?.status || 'want_borrow');
+        openModal('wishlistModal');
+        setTimeout(() => {
+          if (!dom.wishTitleInput.value) dom.wishTitleInput.focus();
+          else dom.wishNoteInput.focus();
+        }, 60);
       }
 
       function openCoverEditModal(recordId) {
@@ -3436,13 +3881,79 @@
        * 14. EVENT LISTENERS BINDING
        * =================================================================== */
       function bindEvents() {
-        // Brand home click
         dom.brandHomeBtn.addEventListener('click', () => {
+          state.activeHomeTab = 'recent';
           executeDualTrackSearch('');
         });
+        dom.backToHomeBtn.addEventListener('click', () => executeDualTrackSearch(''));
 
-        dom.backToHomeBtn.addEventListener('click', () => {
-          executeDualTrackSearch('');
+        // Home Tabs (Recent 30 vs Wishlist)
+        dom.homeTabRecentBtn.addEventListener('click', () => switchHomeTab('recent'));
+        dom.homeTabWishlistBtn.addEventListener('click', () => switchHomeTab('wishlist'));
+
+        // Wishlist filter pills
+        dom.wishlistFilterBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-wish-filter]');
+          if (!btn) return;
+          state.wishlistFilter = btn.getAttribute('data-wish-filter');
+          state.pendingDeleteWishId = null;
+          renderWishlistView();
+        });
+
+        // Open Wishlist add modal
+        dom.openAddWishlistBtn.addEventListener('click', () => openWishlistModal());
+        dom.emptyAddWishlistBtn.addEventListener('click', () => openWishlistModal());
+        dom.quickSaveQueryToWishlistBtn.addEventListener('click', () => {
+          const q = state.activeQuery || dom.searchInput.value.trim();
+          openWishlistModal({
+            title: isIsbnLike(q) ? '' : q,
+            isbn: isIsbnLike(q) ? normalizeCode(q) : '',
+            status: 'want_borrow',
+          });
+        });
+
+        // Wishlist Modal status choices & submit
+        dom.wishlistStatusChoiceGroup.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-wish-status-choice]');
+          if (btn) setWishlistStatusChoice(btn.getAttribute('data-wish-status-choice'));
+        });
+
+        dom.wishlistForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          dom.wishlistFormError.classList.add('hidden');
+          const title = normalizeText(dom.wishTitleInput.value);
+          if (!title) {
+            dom.wishlistFormError.textContent = '請填寫書名。';
+            dom.wishlistFormError.classList.remove('hidden');
+            dom.wishTitleInput.focus();
+            return;
+          }
+
+          const saved = await upsertWishlistItem({
+            id: state.editingWishlistId,
+            title,
+            author: dom.wishAuthorInput.value,
+            isbn: dom.wishIsbnInput.value,
+            note: dom.wishNoteInput.value,
+            physicalPrice: dom.wishPhysicalPriceInput.value,
+            ebookPrice: dom.wishEbookPriceInput.value,
+            coverUrl: dom.wishCoverUrlInput.value,
+            productUrl: dom.wishProductUrlInput.value,
+            summary: dom.wishSummaryInput.value,
+            status: state.editingWishlistStatus,
+          });
+
+          if (saved) {
+            closeModal('wishlistModal');
+            showToast(`已收錄至待看／待買清單：《${saved.title}》`, 'success');
+            if (state.activeQuery) {
+              // Refresh Books.com.tw buttons state without re-scraping network
+              const cached = state.booksCache.get(normalizeText(state.activeQuery).toLowerCase());
+              if (cached) renderBooksComResults(cached, state.activeQuery);
+            } else if (state.activeHomeTab === 'wishlist') {
+              renderWishlistView();
+            }
+          }
         });
 
         // Open Manage modal
@@ -3471,9 +3982,7 @@
         dom.tabSyncBtn.addEventListener('click', () => switchManageTab('sync'));
 
         // Header 1-tap cloud sync button
-        dom.headerSyncBtn.addEventListener('click', () => {
-          CloudSync.pull({ silent: false });
-        });
+        dom.headerSyncBtn.addEventListener('click', () => CloudSync.pull({ silent: false }));
 
         // Cloud Sync tab controls
         dom.toggleSyncTokenBtn.addEventListener('click', () => {
@@ -3500,14 +4009,12 @@
           e.preventDefault();
           executeDualTrackSearch(dom.searchInput.value);
         });
-
         dom.searchInput.addEventListener('input', () => {
           toggleClearSearchButton();
           if (dom.searchInput.value.trim() === '' && state.activeQuery !== '') {
             executeDualTrackSearch('');
           }
         });
-
         dom.clearSearchBtn.addEventListener('click', () => {
           dom.searchInput.value = '';
           toggleClearSearchButton();
@@ -3542,11 +4049,75 @@
           }
         });
 
-        // Delegated clicks: Edit cover, TOC toggle, Summary expand
-        document.addEventListener('click', (e) => {
+        // Delegated clicks: Cover edit, Books.com.tw save, Wishlist actions, TOC, Summary
+        document.addEventListener('click', async (e) => {
           const coverBtn = e.target.closest('[data-edit-cover]');
           if (coverBtn) {
             openCoverEditModal(coverBtn.getAttribute('data-edit-cover'));
+            return;
+          }
+
+          const saveBooksBtn = e.target.closest('[data-save-books-idx]');
+          if (saveBooksBtn) {
+            const idx = parseInt(saveBooksBtn.getAttribute('data-save-books-idx'), 10);
+            const item = state.lastBooksItems[idx];
+            if (item) {
+              openWishlistModal({
+                title: item.title,
+                author: item.author,
+                isbn: item.isbn || '',
+                coverUrl: item.coverUrl || '',
+                physicalPrice: item.physicalPrice || '',
+                ebookPrice: item.ebookPrice || '',
+                productUrl: item.productUrl || '',
+                summary: item.summary || '',
+                status: 'want_borrow',
+              });
+            }
+            return;
+          }
+
+          if (e.target.closest('[data-quick-save-query]')) {
+            const q = state.activeQuery || dom.searchInput.value.trim();
+            openWishlistModal({
+              title: isIsbnLike(q) ? '' : q,
+              isbn: isIsbnLike(q) ? normalizeCode(q) : '',
+              status: 'want_borrow',
+            });
+            return;
+          }
+
+          const editWishBtn = e.target.closest('[data-wish-edit]');
+          if (editWishBtn) {
+            openWishlistModal({ id: editWishBtn.getAttribute('data-wish-edit') });
+            return;
+          }
+
+          const askDelBtn = e.target.closest('[data-wish-del-ask]');
+          if (askDelBtn) {
+            state.pendingDeleteWishId = askDelBtn.getAttribute('data-wish-del-ask');
+            renderWishlistView();
+            return;
+          }
+
+          if (e.target.closest('[data-wish-del-cancel]')) {
+            state.pendingDeleteWishId = null;
+            renderWishlistView();
+            return;
+          }
+
+          const confirmDelBtn = e.target.closest('[data-wish-del-confirm]');
+          if (confirmDelBtn) {
+            const delId = confirmDelBtn.getAttribute('data-wish-del-confirm');
+            state.wishlist = state.wishlist.filter((w) => w.id !== delId);
+            state.pendingDeleteWishId = null;
+            await StorageEngine.deleteWishlistItem(delId);
+            updateStatsUI();
+            renderWishlistView();
+            showToast('已從待看／待買清單移除', 'info');
+            if (CloudSync.isConfigured() && state.syncConfig.autoPush) {
+              CloudSync.push({ silent: true });
+            }
             return;
           }
 
@@ -3573,10 +4144,26 @@
           }
         });
 
-        // Batch file import (input + drag & drop)
-        dom.batchFileInput.addEventListener('change', (e) => {
-          handleBatchFileImport(e.target.files);
+        // Delegated status change dropdown on Wishlist cards
+        document.addEventListener('change', async (e) => {
+          const sel = e.target.closest('[data-wish-quick-status]');
+          if (!sel) return;
+          const id = sel.getAttribute('data-wish-quick-status');
+          const item = state.wishlist.find((w) => w.id === id);
+          if (!item) return;
+          item.status = sel.value;
+          item.updatedAt = Date.now();
+          sortWishlist(state.wishlist);
+          await StorageEngine.putWishlistItems([item]);
+          renderWishlistView();
+          showToast(`已更新狀態為「${WISH_STATUS_META[item.status]?.label || item.status}」`, 'success');
+          if (CloudSync.isConfigured() && state.syncConfig.autoPush) {
+            CloudSync.push({ silent: true });
+          }
         });
+
+        // Batch file import (input + drag & drop)
+        dom.batchFileInput.addEventListener('change', (e) => handleBatchFileImport(e.target.files));
 
         ['dragenter', 'dragover'].forEach((evt) => {
           dom.batchDropzone.addEventListener(evt, (e) => {
@@ -3593,9 +4180,7 @@
           });
         });
         dom.batchDropzone.addEventListener('drop', (e) => {
-          if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-            handleBatchFileImport(e.dataTransfer.files);
-          }
+          if (e.dataTransfer && e.dataTransfer.files.length > 0) handleBatchFileImport(e.dataTransfer.files);
         });
 
         // Export buttons
@@ -3605,11 +4190,11 @@
 
         // Two-step Clear Data
         dom.requestClearDataBtn.addEventListener('click', () => {
-          if (state.records.length === 0) {
-            showToast('目前本機已無借閱紀錄', 'info');
+          if (state.records.length === 0 && state.wishlist.length === 0) {
+            showToast('目前本機已無資料', 'info');
             return;
           }
-          dom.clearConfirmCount.textContent = state.records.length.toLocaleString();
+          dom.clearConfirmCount.textContent = (state.records.length + state.wishlist.length).toLocaleString();
           dom.clearDataStep1.classList.add('hidden');
           dom.clearDataStep2.classList.remove('hidden');
         });
@@ -3620,6 +4205,7 @@
         dom.confirmClearDataBtn.addEventListener('click', async () => {
           await StorageEngine.clearAll();
           state.records = [];
+          state.wishlist = [];
           state.dedupIndex.clear();
           state.coverMap.clear();
           state.booksCache.clear();
@@ -3628,7 +4214,7 @@
           dom.importStatusBox.classList.add('hidden');
           updateStatsUI();
           executeDualTrackSearch('');
-          showToast('已清空本機全部借閱紀錄與封面快取', 'success');
+          showToast('已清空本機全部借閱紀錄、待看清單與封面快取', 'success');
         });
 
         // Manual form library quick prefix chips
@@ -3753,13 +4339,26 @@
             showToast('網路暫無符合的書封，建議點擊「博客來搜書捷徑」複製圖片網址', 'info');
           }
         });
+        dom.coverModalAddWishBtn.addEventListener('click', () => {
+          const rec = state.records.find((r) => r.id === state.editingCoverRecordId);
+          if (!rec) return;
+          const cover = getRecordCoverUrl(rec);
+          closeModal('coverModal');
+          openWishlistModal({
+            title: rec.title,
+            author: rec.author || '',
+            isbn: rec.isbn || '',
+            coverUrl: cover.startsWith('data:image/svg+xml') ? '' : cover,
+            status: 'want_buy',
+            note: '曾在圖書館借閱，想買收藏',
+          });
+        });
         dom.coverModalSaveBtn.addEventListener('click', async () => {
           const rec = state.records.find((r) => r.id === state.editingCoverRecordId);
           if (!rec) return;
           const newUrl = dom.coverModalUrlInput.value.trim();
           rec.coverUrl = newUrl;
-          const key = buildCoverCacheKey(rec);
-          await StorageEngine.putCover(key, newUrl);
+          await StorageEngine.putCover(buildCoverCacheKey(rec), newUrl);
           await StorageEngine.putRecords([rec]);
           closeModal('coverModal');
           if (state.activeQuery) renderLibrarySearchResults();
@@ -3770,8 +4369,7 @@
           const rec = state.records.find((r) => r.id === state.editingCoverRecordId);
           if (!rec) return;
           rec.coverUrl = '';
-          const key = buildCoverCacheKey(rec);
-          await StorageEngine.putCover(key, '');
+          await StorageEngine.putCover(buildCoverCacheKey(rec), '');
           await StorageEngine.putRecords([rec]);
           closeModal('coverModal');
           if (state.activeQuery) renderLibrarySearchResults();
@@ -3815,13 +4413,11 @@
           });
           zone.addEventListener('drop', (e) => {
             const file = Array.from(e.dataTransfer?.files || []).find((f) => f.type.startsWith('image/'));
-            if (file) {
-              recognizeImageForSearch(file);
-            }
+            if (file) recognizeImageForSearch(file);
           });
         });
 
-        // Desktop Clipboard Paste (Ctrl+V / Cmd+V) for Book Cover / Barcode Screenshot
+        // Desktop Clipboard Paste (Ctrl+V / Cmd+V)
         window.addEventListener('paste', (e) => {
           const items = Array.from(e.clipboardData?.items || []);
           const imgItem = items.find((item) => item.type.startsWith('image/'));
@@ -3838,9 +4434,7 @@
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             const closed = closeTopOpenModal();
-            if (!closed && document.activeElement === dom.searchInput) {
-              dom.searchInput.blur();
-            }
+            if (!closed && document.activeElement === dom.searchInput) dom.searchInput.blur();
             return;
           }
 
@@ -3866,18 +4460,19 @@
         CloudSync.updateUI();
 
         await StorageEngine.init();
-        const [loadedRecords, loadedCovers] = await Promise.all([
+        const [loadedRecords, loadedWishlist, loadedCovers] = await Promise.all([
           StorageEngine.loadAllRecords(),
+          StorageEngine.loadAllWishlist(),
           StorageEngine.loadAllCovers(),
         ]);
 
         state.coverMap = loadedCovers;
         state.records = sortRecordsByDateDesc(loadedRecords);
+        state.wishlist = sortWishlist(loadedWishlist);
         rebuildDedupIndex();
         updateStatsUI();
         renderHomeView();
 
-        // Background auto-pull from Google Drive when configured
         if (onboardedFromHash || (CloudSync.isConfigured() && state.syncConfig.autoPull)) {
           CloudSync.pull({ silent: !onboardedFromHash });
         }

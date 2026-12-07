@@ -1003,10 +1003,12 @@
         ebookStatusFilter: 'all',
         editingEbookId: null,
         editingEbookStatus: 'unread',
+        copyOriginEbookSnapshot: null,
         pendingDeleteEbookId: null,
         wishlistFilter: 'all',
         editingWishlistId: null,
         editingWishlistStatus: 'want_borrow',
+        copyOriginWishlistSnapshot: null,
         pendingDeleteWishId: null,
         activeQuery: '',
         searchMatches: [],
@@ -1757,14 +1759,16 @@
         }) || null;
       }
 
-      async function upsertEbookItem(rawItem, { autoSync = true } = {}) {
+      async function upsertEbookItem(rawItem, { autoSync = true, forceNew = false } = {}) {
         const norm = normalizeEbookRecord(rawItem);
         if ((!norm.titleZh && !norm.titleOrig) || !norm.platform) return null;
         const now = Date.now();
 
-        let target = rawItem.id
-          ? state.ebooks.find((e) => e.id === rawItem.id)
-          : findExistingEbook(norm.titleZh, norm.titleOrig, norm.platform, norm.isbn, norm.ledgerRefId);
+        let target = forceNew
+          ? null
+          : (rawItem.id
+            ? state.ebooks.find((e) => e.id === rawItem.id)
+            : findExistingEbook(norm.titleZh, norm.titleOrig, norm.platform, norm.isbn, norm.ledgerRefId));
 
         if (target) {
           target.titleZh = norm.titleZh;
@@ -1869,14 +1873,16 @@
         });
       }
 
-      async function upsertWishlistItem(rawItem, { autoSync = true } = {}) {
+      async function upsertWishlistItem(rawItem, { autoSync = true, forceNew = false } = {}) {
         const norm = normalizeWishlistRecord(rawItem);
         if (!norm.title) return null;
         const now = Date.now();
 
-        let target = rawItem.id
-          ? state.wishlist.find((w) => w.id === rawItem.id)
-          : findExistingWishlistItem(norm.title, norm.isbn);
+        let target = forceNew
+          ? null
+          : (rawItem.id
+            ? state.wishlist.find((w) => w.id === rawItem.id)
+            : findExistingWishlistItem(norm.title, norm.isbn));
 
         if (target) {
           target.title = norm.title;
@@ -2283,6 +2289,7 @@
                     <button type="button" data-ebook-del-confirm="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認刪除</button>
                     <button type="button" data-ebook-del-cancel class="px-2 py-1.5 rounded-lg bg-stone-100 text-slate-600 text-xs">取消</button>
                   ` : `
+                    <button type="button" data-ebook-copy="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg text-indigo-700 hover:bg-indigo-50 font-medium transition-colors">複製</button>
                     <button type="button" data-ebook-edit="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-stone-100 font-medium transition-colors">編輯</button>
                     <button type="button" data-ebook-del-ask="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">刪除</button>
                   `}
@@ -2406,6 +2413,7 @@
                     <button type="button" data-wish-del-cancel class="px-2 py-1.5 rounded-lg bg-stone-100 text-slate-600 text-xs">取消</button>
                   ` : `
                     <button type="button" data-wish-to-ebook="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-indigo-700 hover:bg-indigo-50 font-medium transition-colors" title="已買電子書？點此轉入電子書庫">轉電子書</button>
+                    <button type="button" data-wish-copy="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-amberbook-700 hover:bg-amberbook-50 font-medium transition-colors">複製</button>
                     <button type="button" data-wish-edit="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-600 hover:bg-stone-100 font-medium transition-colors">編輯</button>
                     <button type="button" data-wish-del-ask="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">刪除</button>
                   `}
@@ -3921,6 +3929,8 @@
         if (!el) return;
         el.classList.add('hidden');
         if (modalId === 'scannerModal') stopLiveCamera();
+        if (modalId === 'ebookModal') state.copyOriginEbookSnapshot = null;
+        if (modalId === 'wishlistModal') state.copyOriginWishlistSnapshot = null;
         if (modalId === 'manageModal') {
           dom.clearDataStep1.classList.remove('hidden');
           dom.clearDataStep2.classList.add('hidden');
@@ -3978,31 +3988,72 @@
         });
       }
 
+      function buildEbookFormSnapshot() {
+        return JSON.stringify({
+          titleZh: normalizeText(dom.ebookTitleZhInput.value),
+          titleOrig: normalizeText(dom.ebookTitleOrigInput.value),
+          platform: normalizeText(dom.ebookPlatformInput.value),
+          readStatus: state.editingEbookStatus,
+          author: normalizeText(dom.ebookAuthorInput.value),
+          purchaseDate: formatDateYMD(dom.ebookPurchaseDateInput.value),
+          physicalPriceTwd: normalizeText(dom.ebookPhysicalPriceTwdInput.value),
+          physicalPriceFx: normalizeText(dom.ebookPhysicalPriceFxInput.value),
+          ebookPriceTwd: normalizeText(dom.ebookEbookPriceTwdInput.value),
+          ebookPriceFx: normalizeText(dom.ebookEbookPriceFxInput.value),
+          isbn: normalizeCode(dom.ebookIsbnInput.value),
+          note: normalizeText(dom.ebookNoteInput.value),
+        });
+      }
+
+      function buildWishlistFormSnapshot() {
+        return JSON.stringify({
+          status: state.editingWishlistStatus,
+          title: normalizeText(dom.wishTitleInput.value),
+          author: normalizeText(dom.wishAuthorInput.value),
+          isbn: normalizeCode(dom.wishIsbnInput.value),
+          note: normalizeText(dom.wishNoteInput.value),
+          physicalPriceTwd: normalizeText(dom.wishPhysicalPriceTwdInput.value),
+          physicalPriceFx: normalizeText(dom.wishPhysicalPriceFxInput.value),
+          ebookPriceTwd: normalizeText(dom.wishEbookPriceTwdInput.value),
+          ebookPriceFx: normalizeText(dom.wishEbookPriceFxInput.value),
+        });
+      }
+
       function openEbookModal(prefill = {}) {
         dom.ebookFormError.classList.add('hidden');
-        const existing = prefill.id ? state.ebooks.find((e) => e.id === prefill.id) : null;
+        const isCopyMode = Boolean(prefill.copyFromId);
+        const source = isCopyMode
+          ? state.ebooks.find((e) => e.id === prefill.copyFromId)
+          : (prefill.id ? state.ebooks.find((e) => e.id === prefill.id) : null);
 
-        state.editingEbookId = existing ? existing.id : null;
-        dom.ebookModalTitle.textContent = existing ? '編輯已購電子書' : '登記已購電子書';
+        state.editingEbookId = (!isCopyMode && source) ? source.id : null;
+        state.copyOriginEbookSnapshot = null;
+        dom.ebookModalTitle.textContent = isCopyMode
+          ? '複製電子書（請修改後儲存）'
+          : (source ? '編輯已購電子書' : '登記已購電子書');
 
-        dom.ebookTitleZhInput.value = prefill.titleZh ?? prefill.title ?? existing?.titleZh ?? (!existing?.titleOrig ? (existing?.title ?? '') : '');
-        dom.ebookTitleOrigInput.value = prefill.titleOrig ?? existing?.titleOrig ?? '';
-        dom.ebookPlatformInput.value = prefill.platform ?? existing?.platform ?? '';
-        dom.ebookAuthorInput.value = prefill.author ?? existing?.author ?? '';
+        dom.ebookTitleZhInput.value = prefill.titleZh ?? prefill.title ?? source?.titleZh ?? (!source?.titleOrig ? (source?.title ?? '') : '');
+        dom.ebookTitleOrigInput.value = prefill.titleOrig ?? source?.titleOrig ?? '';
+        dom.ebookPlatformInput.value = prefill.platform ?? source?.platform ?? '';
+        dom.ebookAuthorInput.value = prefill.author ?? source?.author ?? '';
         dom.ebookPurchaseDateInput.value = prefill.purchaseDate
           ? ymdToInputDate(formatDateYMD(prefill.purchaseDate))
-          : (existing?.purchaseDate ? ymdToInputDate(existing.purchaseDate) : new Date().toISOString().slice(0, 10));
-        dom.ebookPhysicalPriceTwdInput.value = prefill.physicalPriceTwd ?? prefill.physicalPrice ?? existing?.physicalPriceTwd ?? '';
-        dom.ebookPhysicalPriceFxInput.value = prefill.physicalPriceFx ?? existing?.physicalPriceFx ?? '';
-        dom.ebookEbookPriceTwdInput.value = prefill.ebookPriceTwd ?? prefill.ebookPrice ?? prefill.price ?? existing?.ebookPriceTwd ?? existing?.price ?? '';
-        dom.ebookEbookPriceFxInput.value = prefill.ebookPriceFx ?? existing?.ebookPriceFx ?? '';
-        dom.ebookIsbnInput.value = prefill.isbn ?? existing?.isbn ?? '';
-        dom.ebookNoteInput.value = prefill.note ?? existing?.note ?? '';
+          : (source?.purchaseDate ? ymdToInputDate(source.purchaseDate) : (isCopyMode ? '' : new Date().toISOString().slice(0, 10)));
+        dom.ebookPhysicalPriceTwdInput.value = prefill.physicalPriceTwd ?? prefill.physicalPrice ?? source?.physicalPriceTwd ?? '';
+        dom.ebookPhysicalPriceFxInput.value = prefill.physicalPriceFx ?? source?.physicalPriceFx ?? '';
+        dom.ebookEbookPriceTwdInput.value = prefill.ebookPriceTwd ?? prefill.ebookPrice ?? prefill.price ?? source?.ebookPriceTwd ?? source?.price ?? '';
+        dom.ebookEbookPriceFxInput.value = prefill.ebookPriceFx ?? source?.ebookPriceFx ?? '';
+        dom.ebookIsbnInput.value = prefill.isbn ?? source?.isbn ?? '';
+        dom.ebookNoteInput.value = prefill.note ?? source?.note ?? '';
 
-        setEbookStatusChoice(prefill.readStatus || existing?.readStatus || 'unread');
+        setEbookStatusChoice(prefill.readStatus || source?.readStatus || 'unread');
+        if (isCopyMode) {
+          state.copyOriginEbookSnapshot = buildEbookFormSnapshot();
+        }
         openModal('ebookModal');
         setTimeout(() => {
-          if (!dom.ebookTitleZhInput.value && !dom.ebookTitleOrigInput.value) dom.ebookTitleZhInput.focus();
+          if (isCopyMode) dom.ebookTitleZhInput.focus();
+          else if (!dom.ebookTitleZhInput.value && !dom.ebookTitleOrigInput.value) dom.ebookTitleZhInput.focus();
           else if (!dom.ebookPlatformInput.value) dom.ebookPlatformInput.focus();
           else dom.ebookNoteInput.focus();
         }, 60);
@@ -4027,28 +4078,37 @@
 
       function openWishlistModal(prefill = {}) {
         dom.wishlistFormError.classList.add('hidden');
-        const existing = prefill.id
-          ? state.wishlist.find((w) => w.id === prefill.id)
-          : (prefill.title ? findExistingWishlistItem(prefill.title, prefill.isbn || '') : null);
+        const isCopyMode = Boolean(prefill.copyFromId);
+        const source = isCopyMode
+          ? state.wishlist.find((w) => w.id === prefill.copyFromId)
+          : (prefill.id
+            ? state.wishlist.find((w) => w.id === prefill.id)
+            : (prefill.title ? findExistingWishlistItem(prefill.title, prefill.isbn || '') : null));
 
-        state.editingWishlistId = existing ? existing.id : null;
-        dom.wishlistModalTitle.textContent = existing ? '編輯待看／待買書單' : '加入待看／待買清單';
+        state.editingWishlistId = (!isCopyMode && source) ? source.id : null;
+        state.copyOriginWishlistSnapshot = null;
+        dom.wishlistModalTitle.textContent = isCopyMode
+          ? '複製待看／待買書單（請修改後儲存）'
+          : (source ? '編輯待看／待買書單' : '加入待看／待買清單');
 
-        dom.wishTitleInput.value = prefill.title ?? existing?.title ?? '';
-        dom.wishAuthorInput.value = prefill.author ?? existing?.author ?? '';
-        dom.wishIsbnInput.value = prefill.isbn ?? existing?.isbn ?? '';
-        dom.wishNoteInput.value = prefill.note ?? existing?.note ?? '';
-        dom.wishPhysicalPriceTwdInput.value = prefill.physicalPriceTwd ?? prefill.physicalPrice ?? existing?.physicalPriceTwd ?? existing?.physicalPrice ?? '';
-        dom.wishPhysicalPriceFxInput.value = prefill.physicalPriceFx ?? existing?.physicalPriceFx ?? '';
-        dom.wishEbookPriceTwdInput.value = prefill.ebookPriceTwd ?? prefill.ebookPrice ?? existing?.ebookPriceTwd ?? existing?.ebookPrice ?? '';
-        dom.wishEbookPriceFxInput.value = prefill.ebookPriceFx ?? existing?.ebookPriceFx ?? '';
-        dom.wishProductUrlInput.value = prefill.productUrl ?? existing?.productUrl ?? '';
-        dom.wishSummaryInput.value = prefill.summary ?? existing?.summary ?? '';
+        dom.wishTitleInput.value = prefill.title ?? source?.title ?? '';
+        dom.wishAuthorInput.value = prefill.author ?? source?.author ?? '';
+        dom.wishIsbnInput.value = prefill.isbn ?? source?.isbn ?? '';
+        dom.wishNoteInput.value = prefill.note ?? source?.note ?? '';
+        dom.wishPhysicalPriceTwdInput.value = prefill.physicalPriceTwd ?? prefill.physicalPrice ?? source?.physicalPriceTwd ?? source?.physicalPrice ?? '';
+        dom.wishPhysicalPriceFxInput.value = prefill.physicalPriceFx ?? source?.physicalPriceFx ?? '';
+        dom.wishEbookPriceTwdInput.value = prefill.ebookPriceTwd ?? prefill.ebookPrice ?? source?.ebookPriceTwd ?? source?.ebookPrice ?? '';
+        dom.wishEbookPriceFxInput.value = prefill.ebookPriceFx ?? source?.ebookPriceFx ?? '';
+        dom.wishProductUrlInput.value = prefill.productUrl ?? source?.productUrl ?? '';
+        dom.wishSummaryInput.value = prefill.summary ?? source?.summary ?? '';
 
-        setWishlistStatusChoice(prefill.status || existing?.status || 'want_borrow');
+        setWishlistStatusChoice(prefill.status || source?.status || 'want_borrow');
+        if (isCopyMode) {
+          state.copyOriginWishlistSnapshot = buildWishlistFormSnapshot();
+        }
         openModal('wishlistModal');
         setTimeout(() => {
-          if (!dom.wishTitleInput.value) dom.wishTitleInput.focus();
+          if (isCopyMode || !dom.wishTitleInput.value) dom.wishTitleInput.focus();
           else dom.wishNoteInput.focus();
         }, 60);
       }
@@ -4119,6 +4179,14 @@
             return;
           }
 
+          if (state.copyOriginEbookSnapshot && buildEbookFormSnapshot() === state.copyOriginEbookSnapshot) {
+            dom.ebookFormError.textContent = '複製內容與原書完全相同，請至少調整任一欄位後再儲存。';
+            dom.ebookFormError.classList.remove('hidden');
+            showToast('複製內容未做任何調整，系統已阻擋重複存檔', 'warning');
+            return;
+          }
+
+          const isCopySave = Boolean(state.copyOriginEbookSnapshot);
           const saved = await upsertEbookItem({
             id: state.editingEbookId,
             titleZh,
@@ -4133,7 +4201,7 @@
             isbn: dom.ebookIsbnInput.value,
             note: dom.ebookNoteInput.value,
             readStatus: state.editingEbookStatus,
-          });
+          }, { forceNew: isCopySave });
 
           if (saved) {
             closeModal('ebookModal');
@@ -4195,6 +4263,14 @@
             return;
           }
 
+          if (state.copyOriginWishlistSnapshot && buildWishlistFormSnapshot() === state.copyOriginWishlistSnapshot) {
+            dom.wishlistFormError.textContent = '複製內容與原書完全相同，請至少調整任一欄位後再儲存。';
+            dom.wishlistFormError.classList.remove('hidden');
+            showToast('複製內容未做任何調整，系統已阻擋重複存檔', 'warning');
+            return;
+          }
+
+          const isCopySave = Boolean(state.copyOriginWishlistSnapshot);
           const saved = await upsertWishlistItem({
             id: state.editingWishlistId,
             title,
@@ -4208,7 +4284,7 @@
             productUrl: dom.wishProductUrlInput.value,
             summary: dom.wishSummaryInput.value,
             status: state.editingWishlistStatus,
-          });
+          }, { forceNew: isCopySave });
 
           if (saved) {
             closeModal('wishlistModal');
@@ -4360,6 +4436,9 @@
           }
 
           // E-book card actions
+          const copyEbookBtn = e.target.closest('[data-ebook-copy]');
+          if (copyEbookBtn) { openEbookModal({ copyFromId: copyEbookBtn.getAttribute('data-ebook-copy') }); return; }
+
           const editEbookBtn = e.target.closest('[data-ebook-edit]');
           if (editEbookBtn) { openEbookModal({ id: editEbookBtn.getAttribute('data-ebook-edit') }); return; }
 
@@ -4397,6 +4476,9 @@
             }
             return;
           }
+
+          const copyWishBtn = e.target.closest('[data-wish-copy]');
+          if (copyWishBtn) { openWishlistModal({ copyFromId: copyWishBtn.getAttribute('data-wish-copy') }); return; }
 
           const editWishBtn = e.target.closest('[data-wish-edit]');
           if (editWishBtn) { openWishlistModal({ id: editWishBtn.getAttribute('data-wish-edit') }); return; }

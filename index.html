@@ -268,6 +268,16 @@
               <option value="reading">閱讀中</option>
               <option value="finished">已讀完</option>
             </select>
+            <!-- Sort Selector -->
+            <select id="ebookSortSelect" aria-label="電子書排序條件" class="h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs font-medium text-slate-700 focus:border-indigo-600 focus:outline-none">
+              <option value="purchase_desc">排序：購買日期（由近而遠）</option>
+              <option value="purchase_asc">排序：購買日期（由遠而近）</option>
+              <option value="platform_asc">排序：電子書平台（分組）</option>
+              <option value="title_asc">排序：書名（中／原文）</option>
+              <option value="status_asc">排序：閱讀進度</option>
+              <option value="price_desc">排序：電子書售價（由高到低）</option>
+              <option value="price_asc">排序：電子書售價（由低到高）</option>
+            </select>
           </div>
           <button id="openAddEbookBtn" type="button" class="touch-target inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -291,18 +301,28 @@
           </button>
         </div>
 
-        <!-- E-books Grid -->
-        <div id="ebooksGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"></div>
+        <!-- E-books List (Tabular on Desktop, Compact Rows on Mobile) -->
+        <div id="ebooksGrid" class="hidden bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden"></div>
       </div>
 
       <!-- SUBVIEW 3: Wishlist (待看／待買清單) -->
       <div id="wishlistSubView" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5" id="wishlistFilterBar">
-            <button type="button" data-wish-filter="all" class="touch-target px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors">全部</button>
-            <button type="button" data-wish-filter="want_borrow" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">想借閱</button>
-            <button type="button" data-wish-filter="want_buy" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">考慮購買</button>
-            <button type="button" data-wish-filter="done" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">已完成</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5" id="wishlistFilterBar">
+              <button type="button" data-wish-filter="all" class="touch-target px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors">全部</button>
+              <button type="button" data-wish-filter="want_borrow" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">想借閱</button>
+              <button type="button" data-wish-filter="want_buy" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">考慮購買</button>
+              <button type="button" data-wish-filter="done" class="touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors">已完成</button>
+            </div>
+            <select id="wishlistSortSelect" aria-label="待看／待買排序條件" class="h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs font-medium text-slate-700 focus:border-amberbook-600 focus:outline-none">
+              <option value="status_asc">排序：分類狀態</option>
+              <option value="date_desc">排序：加入日期（由近而遠）</option>
+              <option value="date_asc">排序：加入日期（由遠而近）</option>
+              <option value="title_asc">排序：書名</option>
+              <option value="author_asc">排序：作者</option>
+              <option value="price_asc">排序：售價（由低到高）</option>
+            </select>
           </div>
           <button id="openAddWishlistBtn" type="button" class="touch-target inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -325,7 +345,8 @@
           </button>
         </div>
 
-        <div id="wishlistGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <!-- Wishlist List (Tabular on Desktop, Compact Rows on Mobile) -->
+        <div id="wishlistGrid" class="hidden bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden"></div>
       </div>
     </section>
 
@@ -1001,11 +1022,13 @@
         activeHomeTab: 'recent', // 'recent' | 'ebooks' | 'wishlist'
         ebookPlatformFilter: 'all',
         ebookStatusFilter: 'all',
+        ebookSortBy: 'purchase_desc',
         editingEbookId: null,
         editingEbookStatus: 'unread',
         copyOriginEbookSnapshot: null,
         pendingDeleteEbookId: null,
         wishlistFilter: 'all',
+        wishlistSortBy: 'status_asc',
         editingWishlistId: null,
         editingWishlistStatus: 'want_borrow',
         copyOriginWishlistSnapshot: null,
@@ -1074,6 +1097,7 @@
         ebooksSubView: $('ebooksSubView'),
         ebookPlatformFilterBar: $('ebookPlatformFilterBar'),
         ebookStatusFilterSelect: $('ebookStatusFilterSelect'),
+        ebookSortSelect: $('ebookSortSelect'),
         openAddEbookBtn: $('openAddEbookBtn'),
         emptyAddEbookBtn: $('emptyAddEbookBtn'),
         ebooksEmptyState: $('ebooksEmptyState'),
@@ -1082,6 +1106,7 @@
         // Wishlist subview
         wishlistSubView: $('wishlistSubView'),
         wishlistFilterBar: $('wishlistFilterBar'),
+        wishlistSortSelect: $('wishlistSortSelect'),
         openAddWishlistBtn: $('openAddWishlistBtn'),
         emptyAddWishlistBtn: $('emptyAddWishlistBtn'),
         wishlistEmptyState: $('wishlistEmptyState'),
@@ -2300,10 +2325,119 @@
         `;
       }
 
+      function extractNumericPrice(str) {
+        const m = String(str || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+        return m ? parseFloat(m[1]) : null;
+      }
+
+      function applyEbookSort(list, sortBy) {
+        const statusOrder = { unread: 0, reading: 1, finished: 2 };
+        return [...list].sort((a, b) => {
+          if (sortBy === 'purchase_asc') {
+            const da = a.purchaseDate || '9999/99/99';
+            const db = b.purchaseDate || '9999/99/99';
+            if (da !== db) return da.localeCompare(db);
+          } else if (sortBy === 'platform_asc') {
+            const pa = a.platform || '';
+            const pb = b.platform || '';
+            const cmp = pa.localeCompare(pb, 'zh-Hant');
+            if (cmp !== 0) return cmp;
+            return getEbookPrimaryTitle(a).localeCompare(getEbookPrimaryTitle(b), 'zh-Hant');
+          } else if (sortBy === 'title_asc') {
+            const cmp = getEbookPrimaryTitle(a).localeCompare(getEbookPrimaryTitle(b), 'zh-Hant');
+            if (cmp !== 0) return cmp;
+          } else if (sortBy === 'status_asc') {
+            const sa = statusOrder[a.readStatus] ?? 9;
+            const sb = statusOrder[b.readStatus] ?? 9;
+            if (sa !== sb) return sa - sb;
+          } else if (sortBy === 'price_desc' || sortBy === 'price_asc') {
+            const na = extractNumericPrice(a.ebookPriceTwd || a.ebookPriceFx || a.physicalPriceTwd || a.physicalPriceFx || a.price);
+            const nb = extractNumericPrice(b.ebookPriceTwd || b.ebookPriceFx || b.physicalPriceTwd || b.physicalPriceFx || b.price);
+            if (na === null && nb !== null) return 1;
+            if (nb === null && na !== null) return -1;
+            if (na !== null && nb !== null && na !== nb) {
+              return sortBy === 'price_desc' ? nb - na : na - nb;
+            }
+          }
+          // Default tie-breaker: purchaseDate descending
+          const da = a.purchaseDate || '0000/00/00';
+          const db = b.purchaseDate || '0000/00/00';
+          if (da !== db) return db.localeCompare(da);
+          return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+        });
+      }
+
+      function renderEbookListRow(item) {
+        const platformClass = getPlatformBadgeClass(item.platform);
+        const isConfirmingDel = state.pendingDeleteEbookId === item.id;
+        const zhTitle = item.titleZh || (!item.titleOrig ? item.title : '');
+        const origTitle = item.titleOrig || '';
+        const primaryTitle = zhTitle || origTitle || item.title || '';
+        const pricesHtml = renderFourPriceChips(item);
+
+        return `
+          <div class="px-3.5 sm:px-4 py-3 hover:bg-stone-50/80 transition-colors grid grid-cols-1 md:grid-cols-[minmax(180px,2.1fr)_116px_96px_96px_minmax(85px,1fr)_minmax(145px,1.5fr)_136px] gap-y-1.5 md:gap-3 items-center">
+            <!-- 1. 書名（中文 / 原文） -->
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-sm text-slate-900 truncate" title="${escapeHtml(primaryTitle)}">${escapeHtml(primaryTitle)}</span>
+                ${item.ledgerSource === '記帳本連動' ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-800 border border-teal-200 shrink-0">記帳本</span>` : ''}
+              </div>
+              ${(zhTitle && origTitle) ? `<div class="text-[11px] text-slate-500 truncate mt-0.5" title="${escapeHtml(origTitle)}">原文：${escapeHtml(origTitle)}</div>` : ''}
+            </div>
+
+            <!-- 2. 購買平台 -->
+            <div class="flex items-center gap-1.5 md:block">
+              <span class="md:hidden text-xs text-slate-400 shrink-0">平台：</span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${platformClass}">${escapeHtml(item.platform)}</span>
+            </div>
+
+            <!-- 3. 閱讀進度（行內可切換） -->
+            <div class="flex items-center gap-1.5 md:block">
+              <span class="md:hidden text-xs text-slate-400 shrink-0">進度：</span>
+              <select data-ebook-quick-status="${escapeHtml(item.id)}" aria-label="變更閱讀進度" class="h-8 pl-2 pr-5 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-slate-700 focus:border-indigo-600 focus:outline-none">
+                <option value="unread" ${item.readStatus === 'unread' ? 'selected' : ''}>未讀</option>
+                <option value="reading" ${item.readStatus === 'reading' ? 'selected' : ''}>閱讀中</option>
+                <option value="finished" ${item.readStatus === 'finished' ? 'selected' : ''}>已讀完</option>
+              </select>
+            </div>
+
+            <!-- 4. 購買日期 -->
+            <div class="text-xs tabular-nums text-slate-600 flex items-center gap-1.5 md:block">
+              <span class="md:hidden text-slate-400 shrink-0">購入：</span>
+              <span>${escapeHtml(item.purchaseDate || '—')}</span>
+            </div>
+
+            <!-- 5. 作者 -->
+            <div class="text-xs text-slate-600 truncate flex items-center gap-1.5 md:block" title="${escapeHtml(item.author || '—')}">
+              <span class="md:hidden text-slate-400 shrink-0">作者：</span>
+              <span class="truncate">${escapeHtml(item.author || '—')}</span>
+            </div>
+
+            <!-- 6. 售價 / 備註 -->
+            <div class="min-w-0 space-y-1">
+              ${pricesHtml || (!item.note ? '<span class="hidden md:inline text-xs text-slate-300">—</span>' : '')}
+              ${item.note ? `<div class="text-[11px] text-indigo-900 bg-indigo-50/60 border border-indigo-100 rounded-lg px-2 py-0.5 truncate" title="${escapeHtml(item.note)}">備註：${escapeHtml(item.note)}</div>` : ''}
+            </div>
+
+            <!-- 7. 操作：複製 / 編輯 / 刪除 -->
+            <div class="pt-1 md:pt-0 flex items-center md:justify-end gap-1 text-xs">
+              ${isConfirmingDel ? `
+                <button type="button" data-ebook-del-confirm="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認</button>
+                <button type="button" data-ebook-del-cancel class="px-2 py-1.5 rounded-lg bg-stone-100 text-slate-600 text-xs">取消</button>
+              ` : `
+                <button type="button" data-ebook-copy="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-indigo-700 hover:bg-indigo-50 font-medium transition-colors">複製</button>
+                <button type="button" data-ebook-edit="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-600 hover:bg-stone-100 font-medium transition-colors">編輯</button>
+                <button type="button" data-ebook-del-ask="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">刪除</button>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
       function renderEbooksView() {
         updateStatsUI();
 
-        // Build dynamic platform counts
         const platformCounts = new Map();
         for (const eb of state.ebooks) {
           const p = eb.platform || '未分類';
@@ -2325,6 +2459,7 @@
         }
         dom.ebookPlatformFilterBar.innerHTML = pillButtons.join('');
         dom.ebookStatusFilterSelect.value = state.ebookStatusFilter;
+        dom.ebookSortSelect.value = state.ebookSortBy;
 
         const filtered = state.ebooks.filter((eb) => {
           if (state.ebookPlatformFilter !== 'all' && eb.platform !== state.ebookPlatformFilter) return false;
@@ -2334,6 +2469,7 @@
 
         if (filtered.length === 0) {
           dom.ebooksEmptyState.classList.remove('hidden');
+          dom.ebooksGrid.classList.add('hidden');
           dom.ebooksGrid.innerHTML = '';
           dom.ebooksEmptyTitle.textContent = state.ebooks.length === 0
             ? '尚未登記任何已購電子書'
@@ -2342,7 +2478,20 @@
         }
 
         dom.ebooksEmptyState.classList.add('hidden');
-        dom.ebooksGrid.innerHTML = filtered.map((eb) => renderEbookCard(eb)).join('');
+        dom.ebooksGrid.classList.remove('hidden');
+        const sortedList = applyEbookSort(filtered, state.ebookSortBy);
+        const headerHtml = `
+          <div class="hidden md:grid md:grid-cols-[minmax(180px,2.1fr)_116px_96px_96px_minmax(85px,1fr)_minmax(145px,1.5fr)_136px] gap-3 items-center px-4 py-2.5 bg-stone-50 border-b border-stone-200 text-xs font-semibold text-slate-500">
+            <div>書名（中文／原文）</div>
+            <div>購買平台</div>
+            <div>閱讀進度</div>
+            <div>購買日期</div>
+            <div>作者</div>
+            <div>售價 / 備註</div>
+            <div class="text-right">操作</div>
+          </div>
+        `;
+        dom.ebooksGrid.innerHTML = headerHtml + `<div class="divide-y divide-stone-100">${sortedList.map((eb) => renderEbookListRow(eb)).join('')}</div>`;
       }
 
       function renderWishlistCard(item, { compact = false } = {}) {
@@ -2424,6 +2573,104 @@
         `;
       }
 
+      function applyWishlistSort(list, sortBy) {
+        const statusOrder = { want_borrow: 0, want_buy: 1, done: 2 };
+        return [...list].sort((a, b) => {
+          if (sortBy === 'date_desc') {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          } else if (sortBy === 'date_asc') {
+            return (a.createdAt || 0) - (b.createdAt || 0);
+          } else if (sortBy === 'title_asc') {
+            const cmp = (a.title || '').localeCompare(b.title || '', 'zh-Hant');
+            if (cmp !== 0) return cmp;
+          } else if (sortBy === 'author_asc') {
+            const aa = a.author || '\uffff';
+            const ab = b.author || '\uffff';
+            const cmp = aa.localeCompare(ab, 'zh-Hant');
+            if (cmp !== 0) return cmp;
+          } else if (sortBy === 'price_asc') {
+            const na = extractNumericPrice(a.ebookPriceTwd || a.physicalPriceTwd || a.ebookPriceFx || a.physicalPriceFx);
+            const nb = extractNumericPrice(b.ebookPriceTwd || b.physicalPriceTwd || b.ebookPriceFx || b.physicalPriceFx);
+            if (na === null && nb !== null) return 1;
+            if (nb === null && na !== null) return -1;
+            if (na !== null && nb !== null && na !== nb) return na - nb;
+          }
+          // Default: status_asc then updatedAt desc
+          const sa = statusOrder[a.status] ?? 9;
+          const sb = statusOrder[b.status] ?? 9;
+          if (sa !== sb) return sa - sb;
+          return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+        });
+      }
+
+      function renderWishlistListRow(item) {
+        const alreadyBorrowed = hasBorrowedBook(item.title, item.isbn);
+        const ownedEbooks = findMatchingEbooks(item.title, item.isbn);
+        const ownedPlatforms = [...new Set(ownedEbooks.map((e) => e.platform))].join('、');
+        const addedDate = formatDateYMD(item.createdAt) || '';
+        const tpmlUrl = `https://book.tpml.edu.tw/search?searchField=FullText&searchInput=${encodeURIComponent(item.title)}`;
+        const tphccUrl = `https://webpac.tphcc.gov.tw/toread/opac/search?q=${encodeURIComponent(item.title)}`;
+        const booksUrl = item.productUrl || `https://search.books.com.tw/search/query/key/${encodeURIComponent(item.isbn || item.title)}/cat/all`;
+        const isConfirmingDel = state.pendingDeleteWishId === item.id;
+        const pricesHtml = renderFourPriceChips(item);
+
+        return `
+          <div class="px-3.5 sm:px-4 py-3 hover:bg-stone-50/80 transition-colors grid grid-cols-1 md:grid-cols-[minmax(175px,2fr)_102px_minmax(80px,0.9fr)_minmax(145px,1.5fr)_156px_172px] gap-y-1.5 md:gap-3 items-center">
+            <!-- 1. 書名 (+ 已借過 / 已購電子書徽章) -->
+            <div class="min-w-0 space-y-1">
+              <div class="font-bold text-sm text-slate-900 truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
+              <div class="flex flex-wrap items-center gap-1">
+                ${alreadyBorrowed ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">✓ 已借過</span>` : ''}
+                ${ownedEbooks.length > 0 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">✓ 已購(${escapeHtml(ownedPlatforms)})</span>` : ''}
+                ${addedDate ? `<span class="text-[10px] text-slate-400 tabular-nums">${escapeHtml(addedDate)}</span>` : ''}
+              </div>
+            </div>
+
+            <!-- 2. 狀態（行內可切換） -->
+            <div class="flex items-center gap-1.5 md:block">
+              <span class="md:hidden text-xs text-slate-400 shrink-0">狀態：</span>
+              <select data-wish-quick-status="${escapeHtml(item.id)}" aria-label="變更狀態" class="h-8 pl-2 pr-5 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-slate-700 focus:border-pine-600 focus:outline-none">
+                <option value="want_borrow" ${item.status === 'want_borrow' ? 'selected' : ''}>想借閱</option>
+                <option value="want_buy" ${item.status === 'want_buy' ? 'selected' : ''}>考慮購買</option>
+                <option value="done" ${item.status === 'done' ? 'selected' : ''}>已完成</option>
+              </select>
+            </div>
+
+            <!-- 3. 作者 -->
+            <div class="text-xs text-slate-600 truncate flex items-center gap-1.5 md:block" title="${escapeHtml(item.author || '—')}">
+              <span class="md:hidden text-slate-400 shrink-0">作者：</span>
+              <span class="truncate">${escapeHtml(item.author || '—')}</span>
+            </div>
+
+            <!-- 4. 售價 / 備註 -->
+            <div class="min-w-0 space-y-1">
+              ${pricesHtml || (!item.note ? '<span class="hidden md:inline text-xs text-slate-300">—</span>' : '')}
+              ${item.note ? `<div class="text-[11px] text-amberbook-900 bg-amberbook-50/70 border border-amberbook-100 rounded-lg px-2 py-0.5 truncate" title="${escapeHtml(item.note)}">備註：${escapeHtml(item.note)}</div>` : ''}
+            </div>
+
+            <!-- 5. 雙北館藏 & 博客來捷徑 -->
+            <div class="flex flex-wrap items-center gap-1 text-[11px] font-medium pt-0.5 md:pt-0">
+              <a href="${escapeHtml(tpmlUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-pine-50 hover:bg-pine-100 text-pine-800 border border-pine-100 transition-colors">北市圖↗</a>
+              <a href="${escapeHtml(tphccUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-100 transition-colors">新北↗</a>
+              <a href="${escapeHtml(booksUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-amberbook-50 hover:bg-amberbook-100 text-amberbook-800 border border-amberbook-200 transition-colors">博客來↗</a>
+            </div>
+
+            <!-- 6. 操作：轉電子書 / 複製 / 編輯 / 刪除 -->
+            <div class="pt-1 md:pt-0 flex flex-wrap items-center md:justify-end gap-1 text-xs">
+              ${isConfirmingDel ? `
+                <button type="button" data-wish-del-confirm="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認</button>
+                <button type="button" data-wish-del-cancel class="px-2 py-1.5 rounded-lg bg-stone-100 text-slate-600 text-xs">取消</button>
+              ` : `
+                <button type="button" data-wish-to-ebook="${escapeHtml(item.id)}" class="px-1.5 py-1.5 rounded-lg text-indigo-700 hover:bg-indigo-50 font-medium transition-colors" title="已買電子書？點此轉入電子書庫">轉電子</button>
+                <button type="button" data-wish-copy="${escapeHtml(item.id)}" class="px-1.5 py-1.5 rounded-lg text-amberbook-700 hover:bg-amberbook-50 font-medium transition-colors">複製</button>
+                <button type="button" data-wish-edit="${escapeHtml(item.id)}" class="px-1.5 py-1.5 rounded-lg text-slate-600 hover:bg-stone-100 font-medium transition-colors">編輯</button>
+                <button type="button" data-wish-del-ask="${escapeHtml(item.id)}" class="px-1.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">刪除</button>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
       function renderWishlistView() {
         updateStatsUI();
 
@@ -2433,6 +2680,7 @@
             ? 'touch-target px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors'
             : 'touch-target px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50 transition-colors';
         });
+        dom.wishlistSortSelect.value = state.wishlistSortBy;
 
         const filtered = state.wishlistFilter === 'all'
           ? state.wishlist
@@ -2440,6 +2688,7 @@
 
         if (filtered.length === 0) {
           dom.wishlistEmptyState.classList.remove('hidden');
+          dom.wishlistGrid.classList.add('hidden');
           dom.wishlistGrid.innerHTML = '';
           dom.wishlistEmptyTitle.textContent = state.wishlist.length === 0
             ? '待看／待買清單還是空的'
@@ -2448,7 +2697,19 @@
         }
 
         dom.wishlistEmptyState.classList.add('hidden');
-        dom.wishlistGrid.innerHTML = filtered.map((item) => renderWishlistCard(item)).join('');
+        dom.wishlistGrid.classList.remove('hidden');
+        const sortedList = applyWishlistSort(filtered, state.wishlistSortBy);
+        const headerHtml = `
+          <div class="hidden md:grid md:grid-cols-[minmax(175px,2fr)_102px_minmax(80px,0.9fr)_minmax(145px,1.5fr)_156px_172px] gap-3 items-center px-4 py-2.5 bg-stone-50 border-b border-stone-200 text-xs font-semibold text-slate-500">
+            <div>書名</div>
+            <div>狀態</div>
+            <div>作者</div>
+            <div>售價 / 備註</div>
+            <div>館藏 / 博客來</div>
+            <div class="text-right">操作</div>
+          </div>
+        `;
+        dom.wishlistGrid.innerHTML = headerHtml + `<div class="divide-y divide-stone-100">${sortedList.map((item) => renderWishlistListRow(item)).join('')}</div>`;
       }
 
       function truncateTitle(str, maxChars = 15) {
@@ -4153,6 +4414,11 @@
           state.pendingDeleteEbookId = null;
           renderEbooksView();
         });
+        dom.ebookSortSelect.addEventListener('change', () => {
+          state.ebookSortBy = dom.ebookSortSelect.value;
+          state.pendingDeleteEbookId = null;
+          renderEbooksView();
+        });
         dom.openAddEbookBtn.addEventListener('click', () => openEbookModal());
         dom.emptyAddEbookBtn.addEventListener('click', () => openEbookModal());
 
@@ -4224,6 +4490,11 @@
           const btn = e.target.closest('[data-wish-filter]');
           if (!btn) return;
           state.wishlistFilter = btn.getAttribute('data-wish-filter');
+          state.pendingDeleteWishId = null;
+          renderWishlistView();
+        });
+        dom.wishlistSortSelect.addEventListener('change', () => {
+          state.wishlistSortBy = dom.wishlistSortSelect.value;
           state.pendingDeleteWishId = null;
           renderWishlistView();
         });

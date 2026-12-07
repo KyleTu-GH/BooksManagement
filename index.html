@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>圖書管理 · 雙北圖書館 · 跨平台電子書 · 博客來同步檢索</title>
+  <title>我的圖書管理員 · 雙北圖書館 · 跨平台電子書 · 博客來同步檢索</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -115,7 +115,7 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">圖書管理</h1>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">我的圖書管理員</h1>
             <span id="storageModeBadge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200"></span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-500 truncate">雙北圖書館 · 跨平台電子書 · 博客來同步檢索</p>
@@ -192,7 +192,7 @@
         <!-- Subtle helper hints -->
         <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
           <div class="flex items-center gap-3 flex-wrap">
-            <span>同步檢索圖書館借閱、跨平台電子書與博客來摘要</span>
+            <span>同步檢索圖書館借閱、跨平台電子書、待看／待買與博客來摘要</span>
             <span class="hidden md:inline text-stone-300">|</span>
             <span class="hidden md:inline">桌面快捷：<kbd class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 font-mono text-[11px]">/</kbd> 搜尋 · <kbd class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 font-mono text-[11px]">Ctrl+V</kbd> 貼上截圖辨識</span>
           </div>
@@ -361,21 +361,27 @@
       <!-- Dual-Track Container -->
       <div id="dualTrackGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- BLOCK 1 (Priority): 1. 圖書館借閱記錄 & 已購電子書 -->
+        <!-- BLOCK 1 (Priority): 1. 圖書館借閱 · 電子書 · 待看／待買 -->
         <div id="librarySectionCol" class="lg:col-span-7 space-y-4">
           <div class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-stone-100">
               <div class="flex items-center gap-2">
                 <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-pine-700 text-white text-xs font-bold">1</span>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900">圖書館借閱 &amp; 已購電子書</h2>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">圖書館借閱 · 電子書 · 待看／待買</h2>
               </div>
               <div id="libraryStatusBadge" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
 
-            <!-- Matched Owned E-books (shown prominently if any!) -->
+            <!-- Matched Owned E-books -->
             <div id="searchEbookMatchesWrap" class="hidden mb-4 pb-4 border-b border-stone-100 space-y-2.5">
               <div class="text-xs font-bold text-indigo-800">已購買的跨平台電子書</div>
               <div id="searchEbookMatchesList" class="grid grid-cols-1 gap-2.5"></div>
+            </div>
+
+            <!-- Matched Wishlist Items -->
+            <div id="searchWishlistMatchesWrap" class="hidden mb-4 pb-4 border-b border-stone-100 space-y-2.5">
+              <div class="text-xs font-bold text-amberbook-700">已收錄的待看／待買清單</div>
+              <div id="searchWishlistMatchesList" class="grid grid-cols-1 gap-2.5"></div>
             </div>
 
             <!-- Library Match Results -->
@@ -423,7 +429,7 @@
   <!-- Subtle Footer -->
   <footer class="border-t border-stone-200/70 bg-white/60 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>圖書管理 · 純前端本機儲存（IndexedDB）並支援個人 Google 雲端硬碟自動同步</span>
+      <span>我的圖書管理員 · 純前端本機儲存（IndexedDB）並支援個人 Google 雲端硬碟自動同步</span>
       <span>雙北圖書館借閱彙整 · 跨平台電子書庫 · 待看書單</span>
     </div>
   </footer>
@@ -764,10 +770,17 @@
         <form id="ebookForm" class="p-5 overflow-y-auto space-y-4" novalidate>
           <div id="ebookFormError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-700"></div>
 
-          <div>
-            <label for="ebookTitleInput" class="block text-sm font-medium text-slate-700 mb-1">書名 <span class="text-rose-600">*</span></label>
-            <input id="ebookTitleInput" type="text" required placeholder="例如：原子習慣" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 focus:outline-none text-sm" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ebookTitleZhInput" class="block text-sm font-medium text-slate-700 mb-1">書名（中文）</label>
+              <input id="ebookTitleZhInput" type="text" placeholder="例如：原子習慣" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label for="ebookTitleOrigInput" class="block text-sm font-medium text-slate-700 mb-1">書名（原文）</label>
+              <input id="ebookTitleOrigInput" type="text" placeholder="例如：Atomic Habits" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 focus:outline-none text-sm" />
+            </div>
           </div>
+          <p class="text-[11px] text-slate-400 -mt-2">中文書名與原文書名至少填寫一項</p>
 
           <!-- Platform Quick Chips + Input -->
           <div>
@@ -806,15 +819,32 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="ebookPriceInput" class="block text-sm font-medium text-slate-700 mb-1">購買金額</label>
-              <input id="ebookPriceInput" type="text" placeholder="例如：NT$ 266" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-indigo-600 focus:outline-none text-sm" />
+          <!-- 4 Price Fields (Unified across E-books & Wishlist) -->
+          <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-3 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-700">售價資訊（台幣 / 外幣）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="ebookPhysicalPriceTwdInput" class="block text-[11px] font-medium text-slate-600 mb-1">實體書 - 售價（台幣）</label>
+                <input id="ebookPhysicalPriceTwdInput" type="text" placeholder="例如：NT$ 380" class="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white focus:border-indigo-600 focus:outline-none text-xs" />
+              </div>
+              <div>
+                <label for="ebookPhysicalPriceFxInput" class="block text-[11px] font-medium text-slate-600 mb-1">實體書 - 售價（外幣）</label>
+                <input id="ebookPhysicalPriceFxInput" type="text" placeholder="例如：USD 18.99 / JPY 1,650" class="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white focus:border-indigo-600 focus:outline-none text-xs" />
+              </div>
+              <div>
+                <label for="ebookEbookPriceTwdInput" class="block text-[11px] font-medium text-slate-600 mb-1">電子書 - 售價（台幣）</label>
+                <input id="ebookEbookPriceTwdInput" type="text" placeholder="例如：NT$ 266" class="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white focus:border-indigo-600 focus:outline-none text-xs" />
+              </div>
+              <div>
+                <label for="ebookEbookPriceFxInput" class="block text-[11px] font-medium text-slate-600 mb-1">電子書 - 售價（外幣）</label>
+                <input id="ebookEbookPriceFxInput" type="text" placeholder="例如：USD 11.99" class="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white focus:border-indigo-600 focus:outline-none text-xs" />
+              </div>
             </div>
-            <div>
-              <label for="ebookIsbnInput" class="block text-sm font-medium text-slate-700 mb-1">ISBN</label>
-              <input id="ebookIsbnInput" type="text" placeholder="選填" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-indigo-600 focus:outline-none text-sm" />
-            </div>
+          </div>
+
+          <div>
+            <label for="ebookIsbnInput" class="block text-sm font-medium text-slate-700 mb-1">ISBN</label>
+            <input id="ebookIsbnInput" type="text" placeholder="選填" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-indigo-600 focus:outline-none text-sm" />
           </div>
 
           <div>
@@ -881,14 +911,26 @@
             <input id="wishNoteInput" type="text" placeholder="例如：在誠品翻到第 3 章很讚、朋友推薦、等 79 折…" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-pine-600 focus:ring-2 focus:ring-pine-100 focus:outline-none text-sm" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="wishPhysicalPriceInput" class="block text-xs font-medium text-slate-600 mb-1">實體書售價</label>
-              <input id="wishPhysicalPriceInput" type="text" placeholder="例如：NT$ 380" class="w-full h-10 px-3 rounded-xl border border-stone-200 focus:border-pine-600 focus:outline-none text-xs" />
-            </div>
-            <div>
-              <label for="wishEbookPriceInput" class="block text-xs font-medium text-slate-600 mb-1">電子書售價</label>
-              <input id="wishEbookPriceInput" type="text" placeholder="例如：NT$ 266" class="w-full h-10 px-3 rounded-xl border border-stone-200 focus:border-pine-600 focus:outline-none text-xs" />
+          <!-- 4 Price Fields (Unified across E-books & Wishlist) -->
+          <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-3 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-700">售價資訊（台幣 / 外幣）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="wishPhysicalPriceTwdInput" class="block text-[11px] font-medium text-slate-600 mb-1">實體書 - 售價（台幣）</label>
+                <input id="wishPhysicalPriceTwdInput" type="text" placeholder="例如：NT$ 380" class="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white focus:border-pine-600 focus:outline-none text-xs" />
+              </div>
+              <div>
+                <label for="wishPhysicalPriceFxInput" class="block text-[11px] font-medium text-slate-600 mb-1">實體書 - 售價（外幣）</label>
+                <input id="wishPhysicalPriceFxInput" type="text" placeholder="例如：USD 18.99 / JPY 1,650" class="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white focus:border-pine-600 focus:outline-none text-xs" />
+              </div>
+              <div>
+                <label for="wishEbookPriceTwdInput" class="block text-[11px] font-medium text-slate-600 mb-1">電子書 - 售價（台幣）</label>
+                <input id="wishEbookPriceTwdInput" type="text" placeholder="例如：NT$ 266" class="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white focus:border-pine-600 focus:outline-none text-xs" />
+              </div>
+              <div>
+                <label for="wishEbookPriceFxInput" class="block text-[11px] font-medium text-slate-600 mb-1">電子書 - 售價（外幣）</label>
+                <input id="wishEbookPriceFxInput" type="text" placeholder="例如：USD 11.99" class="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white focus:border-pine-600 focus:outline-none text-xs" />
+              </div>
             </div>
           </div>
 
@@ -969,6 +1011,7 @@
         activeQuery: '',
         searchMatches: [],
         searchEbookMatches: [],
+        searchWishlistMatches: [],
         currentPage: 1,
         desktopLayout: 'side-by-side',
         storageMode: 'indexeddb',
@@ -1056,6 +1099,8 @@
         libraryStatusBadge: $('libraryStatusBadge'),
         searchEbookMatchesWrap: $('searchEbookMatchesWrap'),
         searchEbookMatchesList: $('searchEbookMatchesList'),
+        searchWishlistMatchesWrap: $('searchWishlistMatchesWrap'),
+        searchWishlistMatchesList: $('searchWishlistMatchesList'),
         libraryResultsList: $('libraryResultsList'),
         libraryPagination: $('libraryPagination'),
         prevPageBtn: $('prevPageBtn'),
@@ -1130,13 +1175,17 @@
         ebookModalTitle: $('ebookModalTitle'),
         ebookForm: $('ebookForm'),
         ebookFormError: $('ebookFormError'),
-        ebookTitleInput: $('ebookTitleInput'),
+        ebookTitleZhInput: $('ebookTitleZhInput'),
+        ebookTitleOrigInput: $('ebookTitleOrigInput'),
         ebookPlatformInput: $('ebookPlatformInput'),
         ebookPlatformChips: $('ebookPlatformChips'),
         ebookStatusChoiceGroup: $('ebookStatusChoiceGroup'),
         ebookAuthorInput: $('ebookAuthorInput'),
         ebookPurchaseDateInput: $('ebookPurchaseDateInput'),
-        ebookPriceInput: $('ebookPriceInput'),
+        ebookPhysicalPriceTwdInput: $('ebookPhysicalPriceTwdInput'),
+        ebookPhysicalPriceFxInput: $('ebookPhysicalPriceFxInput'),
+        ebookEbookPriceTwdInput: $('ebookEbookPriceTwdInput'),
+        ebookEbookPriceFxInput: $('ebookEbookPriceFxInput'),
         ebookIsbnInput: $('ebookIsbnInput'),
         ebookNoteInput: $('ebookNoteInput'),
         // Wishlist modal
@@ -1149,8 +1198,10 @@
         wishAuthorInput: $('wishAuthorInput'),
         wishIsbnInput: $('wishIsbnInput'),
         wishNoteInput: $('wishNoteInput'),
-        wishPhysicalPriceInput: $('wishPhysicalPriceInput'),
-        wishEbookPriceInput: $('wishEbookPriceInput'),
+        wishPhysicalPriceTwdInput: $('wishPhysicalPriceTwdInput'),
+        wishPhysicalPriceFxInput: $('wishPhysicalPriceFxInput'),
+        wishEbookPriceTwdInput: $('wishEbookPriceTwdInput'),
+        wishEbookPriceFxInput: $('wishEbookPriceFxInput'),
         wishProductUrlInput: $('wishProductUrlInput'),
         wishSummaryInput: $('wishSummaryInput'),
         // Toast
@@ -1642,64 +1693,98 @@
         return { added: toAdd.length, skippedDuplicates };
       }
 
-      /* --- E-books Helpers --- */
+      /* --- E-books Helpers (with titleZh / titleOrig, 4 price fields & ledgerRefId) --- */
+      function getEbookPrimaryTitle(eb) {
+        return normalizeText(eb?.titleZh || eb?.titleOrig || eb?.title || '');
+      }
+
+      function normalizeEbookRecord(raw) {
+        const titleZh = normalizeText(raw?.titleZh ?? (raw?.titleOrig ? '' : raw?.title ?? ''));
+        const titleOrig = normalizeText(raw?.titleOrig ?? '');
+        const primary = titleZh || titleOrig || normalizeText(raw?.title ?? '');
+        const ebookPriceTwd = normalizeText(raw?.ebookPriceTwd ?? raw?.price ?? '');
+        return {
+          id: raw?.id || generateId('ebk_'),
+          titleZh: titleZh || (!titleOrig ? primary : ''),
+          titleOrig,
+          title: primary,
+          author: normalizeText(raw?.author || ''),
+          platform: normalizeText(raw?.platform || ''),
+          purchaseDate: formatDateYMD(raw?.purchaseDate) || '',
+          physicalPriceTwd: normalizeText(raw?.physicalPriceTwd || ''),
+          physicalPriceFx: normalizeText(raw?.physicalPriceFx || ''),
+          ebookPriceTwd,
+          ebookPriceFx: normalizeText(raw?.ebookPriceFx || ''),
+          readStatus: EBOOK_STATUS_META[raw?.readStatus] ? raw.readStatus : 'unread',
+          isbn: normalizeCode(raw?.isbn || ''),
+          note: normalizeText(raw?.note || ''),
+          ledgerRefId: normalizeText(raw?.ledgerRefId || ''),
+          ledgerSource: normalizeText(raw?.ledgerSource || '手動登記'),
+          createdAt: raw?.createdAt || Date.now(),
+          updatedAt: raw?.updatedAt || raw?.createdAt || Date.now(),
+        };
+      }
+
       function findMatchingEbooks(title, isbn = '') {
         const tNorm = normalizeForMatch(title);
         const iNorm = normalizeCode(isbn);
         return state.ebooks.filter((eb) => {
           if (iNorm && isIsbnLike(iNorm) && eb.isbn && normalizeCode(eb.isbn) === iNorm) return true;
           if (!tNorm) return false;
-          const ebNorm = normalizeForMatch(eb.title);
-          return ebNorm === tNorm || (tNorm.length >= 4 && (ebNorm.includes(tNorm) || tNorm.includes(ebNorm)));
+          const zhNorm = normalizeForMatch(eb.titleZh || eb.title || '');
+          const origNorm = normalizeForMatch(eb.titleOrig || '');
+          return (zhNorm && (zhNorm === tNorm || (tNorm.length >= 4 && (zhNorm.includes(tNorm) || tNorm.includes(zhNorm)))))
+            || (origNorm && (origNorm === tNorm || (tNorm.length >= 4 && (origNorm.includes(tNorm) || tNorm.includes(origNorm)))));
         });
       }
 
-      function findExistingEbook(title, platform, isbn = '') {
-        const tNorm = normalizeForMatch(title);
+      function findExistingEbook(titleZh, titleOrig, platform, isbn = '', ledgerRefId = '') {
+        const ref = normalizeText(ledgerRefId);
+        if (ref) {
+          const byRef = state.ebooks.find((eb) => eb.ledgerRefId && eb.ledgerRefId === ref);
+          if (byRef) return byRef;
+        }
         const pNorm = normalizeForMatch(platform);
+        const zhNorm = normalizeForMatch(titleZh);
+        const origNorm = normalizeForMatch(titleOrig);
         const iNorm = normalizeCode(isbn);
         return state.ebooks.find((eb) => {
           if (normalizeForMatch(eb.platform) !== pNorm) return false;
           if (iNorm && isIsbnLike(iNorm) && eb.isbn && normalizeCode(eb.isbn) === iNorm) return true;
-          return tNorm && normalizeForMatch(eb.title) === tNorm;
+          if (zhNorm && normalizeForMatch(eb.titleZh || eb.title) === zhNorm) return true;
+          if (origNorm && normalizeForMatch(eb.titleOrig) === origNorm) return true;
+          return false;
         }) || null;
       }
 
       async function upsertEbookItem(rawItem, { autoSync = true } = {}) {
-        const title = normalizeText(rawItem.title);
-        const platform = normalizeText(rawItem.platform);
-        if (!title || !platform) return null;
+        const norm = normalizeEbookRecord(rawItem);
+        if ((!norm.titleZh && !norm.titleOrig) || !norm.platform) return null;
         const now = Date.now();
-        const validStatus = EBOOK_STATUS_META[rawItem.readStatus] ? rawItem.readStatus : 'unread';
 
         let target = rawItem.id
           ? state.ebooks.find((e) => e.id === rawItem.id)
-          : findExistingEbook(title, platform, rawItem.isbn || '');
+          : findExistingEbook(norm.titleZh, norm.titleOrig, norm.platform, norm.isbn, norm.ledgerRefId);
 
         if (target) {
-          target.title = title;
+          target.titleZh = norm.titleZh;
+          target.titleOrig = norm.titleOrig;
+          target.title = norm.title;
           target.author = normalizeText(rawItem.author ?? target.author);
-          target.platform = platform;
-          target.purchaseDate = formatDateYMD(rawItem.purchaseDate) || target.purchaseDate || '';
-          target.price = normalizeText(rawItem.price ?? target.price);
-          target.readStatus = validStatus;
+          target.platform = norm.platform;
+          target.purchaseDate = norm.purchaseDate || target.purchaseDate || '';
+          target.physicalPriceTwd = normalizeText(rawItem.physicalPriceTwd ?? target.physicalPriceTwd);
+          target.physicalPriceFx = normalizeText(rawItem.physicalPriceFx ?? target.physicalPriceFx);
+          target.ebookPriceTwd = normalizeText(rawItem.ebookPriceTwd ?? rawItem.price ?? target.ebookPriceTwd);
+          target.ebookPriceFx = normalizeText(rawItem.ebookPriceFx ?? target.ebookPriceFx);
+          target.readStatus = norm.readStatus;
           target.isbn = normalizeCode(rawItem.isbn ?? target.isbn);
           target.note = normalizeText(rawItem.note ?? target.note);
+          if (norm.ledgerRefId) target.ledgerRefId = norm.ledgerRefId;
+          if (rawItem.ledgerSource) target.ledgerSource = normalizeText(rawItem.ledgerSource);
           target.updatedAt = rawItem.updatedAt || now;
         } else {
-          target = {
-            id: rawItem.id || generateId('ebk_'),
-            title,
-            author: normalizeText(rawItem.author || ''),
-            platform,
-            purchaseDate: formatDateYMD(rawItem.purchaseDate) || '',
-            price: normalizeText(rawItem.price || ''),
-            readStatus: validStatus,
-            isbn: normalizeCode(rawItem.isbn || ''),
-            note: normalizeText(rawItem.note || ''),
-            createdAt: rawItem.createdAt || now,
-            updatedAt: rawItem.updatedAt || now,
-          };
+          target = { ...norm, createdAt: rawItem.createdAt || now, updatedAt: rawItem.updatedAt || now };
           state.ebooks.push(target);
         }
 
@@ -1719,39 +1804,18 @@
         const toSave = [];
 
         for (const raw of incomingList) {
-          const title = normalizeText(raw && raw.title);
-          const platform = normalizeText(raw && raw.platform);
-          if (!title || !platform) continue;
-          const existing = (raw.id && state.ebooks.find((e) => e.id === raw.id)) || findExistingEbook(title, platform, raw.isbn || '');
+          const norm = normalizeEbookRecord(raw);
+          if ((!norm.titleZh && !norm.titleOrig) || !norm.platform) continue;
+          const existing = (raw.id && state.ebooks.find((e) => e.id === raw.id))
+            || findExistingEbook(norm.titleZh, norm.titleOrig, norm.platform, norm.isbn, norm.ledgerRefId);
           const incomingUpdated = Number(raw.updatedAt || raw.createdAt || 0);
 
           if (!existing) {
-            const item = {
-              id: raw.id || generateId('ebk_'),
-              title,
-              author: normalizeText(raw.author || ''),
-              platform,
-              purchaseDate: formatDateYMD(raw.purchaseDate) || '',
-              price: normalizeText(raw.price || ''),
-              readStatus: EBOOK_STATUS_META[raw.readStatus] ? raw.readStatus : 'unread',
-              isbn: normalizeCode(raw.isbn || ''),
-              note: normalizeText(raw.note || ''),
-              createdAt: raw.createdAt || Date.now(),
-              updatedAt: incomingUpdated || Date.now(),
-            };
-            state.ebooks.push(item);
-            toSave.push(item);
+            state.ebooks.push(norm);
+            toSave.push(norm);
             changed++;
           } else if (incomingUpdated > (existing.updatedAt || existing.createdAt || 0)) {
-            existing.title = title;
-            existing.author = normalizeText(raw.author || existing.author);
-            existing.platform = platform;
-            existing.purchaseDate = formatDateYMD(raw.purchaseDate) || existing.purchaseDate;
-            existing.price = normalizeText(raw.price ?? existing.price);
-            existing.readStatus = EBOOK_STATUS_META[raw.readStatus] ? raw.readStatus : existing.readStatus;
-            existing.isbn = normalizeCode(raw.isbn || existing.isbn);
-            existing.note = normalizeText(raw.note ?? existing.note);
-            existing.updatedAt = incomingUpdated;
+            Object.assign(existing, norm, { id: existing.id, createdAt: existing.createdAt || norm.createdAt, updatedAt: incomingUpdated });
             toSave.push(existing);
             changed++;
           }
@@ -1765,7 +1829,26 @@
         return changed;
       }
 
-      /* --- Wishlist Helpers --- */
+      /* --- Wishlist Helpers (4 price fields, backward-compatible) --- */
+      function normalizeWishlistRecord(raw) {
+        return {
+          id: raw?.id || generateId('wish_'),
+          title: normalizeText(raw?.title || ''),
+          author: normalizeText(raw?.author || ''),
+          isbn: normalizeCode(raw?.isbn || ''),
+          physicalPriceTwd: normalizeText(raw?.physicalPriceTwd ?? raw?.physicalPrice ?? ''),
+          physicalPriceFx: normalizeText(raw?.physicalPriceFx || ''),
+          ebookPriceTwd: normalizeText(raw?.ebookPriceTwd ?? raw?.ebookPrice ?? ''),
+          ebookPriceFx: normalizeText(raw?.ebookPriceFx || ''),
+          productUrl: raw?.productUrl || '',
+          summary: raw?.summary || '',
+          status: WISH_STATUS_META[raw?.status] ? raw.status : 'want_borrow',
+          note: normalizeText(raw?.note || ''),
+          createdAt: raw?.createdAt || Date.now(),
+          updatedAt: raw?.updatedAt || raw?.createdAt || Date.now(),
+        };
+      }
+
       function findExistingWishlistItem(title, isbn = '') {
         const tNorm = normalizeForMatch(title);
         const iNorm = normalizeCode(isbn);
@@ -1787,41 +1870,29 @@
       }
 
       async function upsertWishlistItem(rawItem, { autoSync = true } = {}) {
-        const title = normalizeText(rawItem.title);
-        if (!title) return null;
+        const norm = normalizeWishlistRecord(rawItem);
+        if (!norm.title) return null;
         const now = Date.now();
-        const validStatus = WISH_STATUS_META[rawItem.status] ? rawItem.status : 'want_borrow';
 
         let target = rawItem.id
           ? state.wishlist.find((w) => w.id === rawItem.id)
-          : findExistingWishlistItem(title, rawItem.isbn || '');
+          : findExistingWishlistItem(norm.title, norm.isbn);
 
         if (target) {
-          target.title = title;
+          target.title = norm.title;
           target.author = normalizeText(rawItem.author ?? target.author);
           target.isbn = normalizeCode(rawItem.isbn ?? target.isbn);
-          target.physicalPrice = normalizeText(rawItem.physicalPrice ?? target.physicalPrice);
-          target.ebookPrice = normalizeText(rawItem.ebookPrice ?? target.ebookPrice);
+          target.physicalPriceTwd = normalizeText(rawItem.physicalPriceTwd ?? rawItem.physicalPrice ?? target.physicalPriceTwd);
+          target.physicalPriceFx = normalizeText(rawItem.physicalPriceFx ?? target.physicalPriceFx);
+          target.ebookPriceTwd = normalizeText(rawItem.ebookPriceTwd ?? rawItem.ebookPrice ?? target.ebookPriceTwd);
+          target.ebookPriceFx = normalizeText(rawItem.ebookPriceFx ?? target.ebookPriceFx);
           target.productUrl = rawItem.productUrl || target.productUrl || '';
           target.summary = rawItem.summary || target.summary || '';
-          target.status = validStatus;
+          target.status = norm.status;
           target.note = normalizeText(rawItem.note ?? target.note);
           target.updatedAt = rawItem.updatedAt || now;
         } else {
-          target = {
-            id: rawItem.id || generateId('wish_'),
-            title,
-            author: normalizeText(rawItem.author || ''),
-            isbn: normalizeCode(rawItem.isbn || ''),
-            physicalPrice: normalizeText(rawItem.physicalPrice || ''),
-            ebookPrice: normalizeText(rawItem.ebookPrice || ''),
-            productUrl: rawItem.productUrl || '',
-            summary: rawItem.summary || '',
-            status: validStatus,
-            note: normalizeText(rawItem.note || ''),
-            createdAt: rawItem.createdAt || now,
-            updatedAt: rawItem.updatedAt || now,
-          };
+          target = { ...norm, createdAt: rawItem.createdAt || now, updatedAt: rawItem.updatedAt || now };
           state.wishlist.push(target);
         }
 
@@ -1841,40 +1912,17 @@
         const toSave = [];
 
         for (const raw of incomingList) {
-          const title = normalizeText(raw && raw.title);
-          if (!title) continue;
-          const existing = (raw.id && state.wishlist.find((w) => w.id === raw.id)) || findExistingWishlistItem(title, raw.isbn || '');
+          const norm = normalizeWishlistRecord(raw);
+          if (!norm.title) continue;
+          const existing = (raw.id && state.wishlist.find((w) => w.id === raw.id)) || findExistingWishlistItem(norm.title, norm.isbn);
           const incomingUpdated = Number(raw.updatedAt || raw.createdAt || 0);
 
           if (!existing) {
-            const item = {
-              id: raw.id || generateId('wish_'),
-              title,
-              author: normalizeText(raw.author || ''),
-              isbn: normalizeCode(raw.isbn || ''),
-              physicalPrice: normalizeText(raw.physicalPrice || ''),
-              ebookPrice: normalizeText(raw.ebookPrice || ''),
-              productUrl: raw.productUrl || '',
-              summary: raw.summary || '',
-              status: WISH_STATUS_META[raw.status] ? raw.status : 'want_borrow',
-              note: normalizeText(raw.note || ''),
-              createdAt: raw.createdAt || Date.now(),
-              updatedAt: incomingUpdated || Date.now(),
-            };
-            state.wishlist.push(item);
-            toSave.push(item);
+            state.wishlist.push(norm);
+            toSave.push(norm);
             changed++;
           } else if (incomingUpdated > (existing.updatedAt || existing.createdAt || 0)) {
-            existing.title = title;
-            existing.author = normalizeText(raw.author || existing.author);
-            existing.isbn = normalizeCode(raw.isbn || existing.isbn);
-            existing.physicalPrice = normalizeText(raw.physicalPrice || existing.physicalPrice);
-            existing.ebookPrice = normalizeText(raw.ebookPrice || existing.ebookPrice);
-            existing.productUrl = raw.productUrl || existing.productUrl;
-            existing.summary = raw.summary || existing.summary;
-            existing.status = WISH_STATUS_META[raw.status] ? raw.status : existing.status;
-            existing.note = normalizeText(raw.note ?? existing.note);
-            existing.updatedAt = incomingUpdated;
+            Object.assign(existing, norm, { id: existing.id, createdAt: existing.createdAt || norm.createdAt, updatedAt: incomingUpdated });
             toSave.push(existing);
             changed++;
           }
@@ -2167,10 +2215,28 @@
         `;
       }
 
+      function renderFourPriceChips(item) {
+        const pTwd = item.physicalPriceTwd || item.physicalPrice || '';
+        const pFx = item.physicalPriceFx || '';
+        const eTwd = item.ebookPriceTwd || item.ebookPrice || item.price || '';
+        const eFx = item.ebookPriceFx || '';
+        const chips = [];
+        if (pTwd) chips.push(`<span class="bg-stone-50 border border-stone-200/80 rounded-lg px-2 py-1 text-slate-700">實體(台幣)：<strong>${escapeHtml(pTwd)}</strong></span>`);
+        if (pFx) chips.push(`<span class="bg-stone-50 border border-stone-200/80 rounded-lg px-2 py-1 text-slate-700">實體(外幣)：<strong>${escapeHtml(pFx)}</strong></span>`);
+        if (eTwd) chips.push(`<span class="bg-amberbook-50/70 border border-amberbook-200/70 rounded-lg px-2 py-1 text-amberbook-900">電子(台幣)：<strong>${escapeHtml(eTwd)}</strong></span>`);
+        if (eFx) chips.push(`<span class="bg-amberbook-50/70 border border-amberbook-200/70 rounded-lg px-2 py-1 text-amberbook-900">電子(外幣)：<strong>${escapeHtml(eFx)}</strong></span>`);
+        if (chips.length === 0) return '';
+        return `<div class="flex flex-wrap gap-1.5 text-[11px]">${chips.join('')}</div>`;
+      }
+
       function renderEbookCard(item, { compact = false } = {}) {
         const statusMeta = EBOOK_STATUS_META[item.readStatus] || EBOOK_STATUS_META.unread;
         const platformClass = getPlatformBadgeClass(item.platform);
         const isConfirmingDel = state.pendingDeleteEbookId === item.id;
+        const zhTitle = item.titleZh || (!item.titleOrig ? item.title : '');
+        const origTitle = item.titleOrig || '';
+        const primaryTitle = zhTitle || origTitle || item.title || '';
+        const pricesHtml = renderFourPriceChips(item);
 
         return `
           <article class="bg-white rounded-2xl border border-stone-200/90 hover:border-indigo-400/60 hover:shadow-sm transition-all p-4 flex flex-col justify-between gap-3">
@@ -2178,21 +2244,24 @@
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${platformClass}">${escapeHtml(item.platform)}</span>
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${statusMeta.pillClass}">${escapeHtml(statusMeta.label)}</span>
+                ${item.ledgerSource === '記帳本連動' ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">記帳本連動</span>` : ''}
               </div>
 
               <div>
-                <h3 class="text-[15px] font-bold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(item.title)}">
-                  ${escapeHtml(item.title)}
+                <h3 class="text-[15px] font-bold text-slate-900 leading-snug line-clamp-2" title="${escapeHtml(primaryTitle)}">
+                  ${escapeHtml(primaryTitle)}
                 </h3>
+                ${(zhTitle && origTitle) ? `<p class="text-xs text-slate-500 mt-0.5 truncate" title="${escapeHtml(origTitle)}">原文：${escapeHtml(origTitle)}</p>` : ''}
                 ${item.author ? `<p class="text-xs text-slate-500 mt-0.5 truncate">作者：${escapeHtml(item.author)}</p>` : ''}
               </div>
 
-              ${(item.purchaseDate || item.price) ? `
+              ${item.purchaseDate ? `
                 <div class="flex flex-wrap gap-2 text-xs">
-                  ${item.purchaseDate ? `<span class="bg-stone-50 border border-stone-100 rounded-lg px-2 py-1 text-slate-600 tabular-nums">購入：<strong>${escapeHtml(item.purchaseDate)}</strong></span>` : ''}
-                  ${item.price ? `<span class="bg-stone-50 border border-stone-100 rounded-lg px-2 py-1 text-slate-700">金額：<strong>${escapeHtml(item.price)}</strong></span>` : ''}
+                  <span class="bg-stone-50 border border-stone-100 rounded-lg px-2 py-1 text-slate-600 tabular-nums">購入日期：<strong>${escapeHtml(item.purchaseDate)}</strong></span>
                 </div>
               ` : ''}
+
+              ${pricesHtml}
 
               ${item.note ? `
                 <div class="rounded-xl bg-indigo-50/60 border border-indigo-100 px-3 py-2 text-xs text-indigo-950 leading-relaxed">
@@ -2269,7 +2338,7 @@
         dom.ebooksGrid.innerHTML = filtered.map((eb) => renderEbookCard(eb)).join('');
       }
 
-      function renderWishlistCard(item) {
+      function renderWishlistCard(item, { compact = false } = {}) {
         const meta = WISH_STATUS_META[item.status] || WISH_STATUS_META.want_borrow;
         const alreadyBorrowed = hasBorrowedBook(item.title, item.isbn);
         const ownedEbooks = findMatchingEbooks(item.title, item.isbn);
@@ -2279,6 +2348,7 @@
         const tphccUrl = `https://webpac.tphcc.gov.tw/toread/opac/search?q=${encodeURIComponent(item.title)}`;
         const booksUrl = item.productUrl || `https://search.books.com.tw/search/query/key/${encodeURIComponent(item.isbn || item.title)}/cat/all`;
         const isConfirmingDel = state.pendingDeleteWishId === item.id;
+        const pricesHtml = renderFourPriceChips(item);
 
         return `
           <article class="bg-white rounded-2xl border border-stone-200/90 hover:border-amberbook-600/40 hover:shadow-sm transition-all p-4 flex flex-col justify-between gap-3">
@@ -2296,12 +2366,7 @@
                 ${item.author ? `<p class="text-xs text-slate-500 mt-0.5 truncate">作者：${escapeHtml(item.author)}</p>` : ''}
               </div>
 
-              ${(item.physicalPrice || item.ebookPrice) ? `
-                <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
-                  ${item.physicalPrice ? `<span>實體：<strong>${escapeHtml(item.physicalPrice)}</strong></span>` : ''}
-                  ${item.ebookPrice ? `<span>電子：<strong class="text-amberbook-700">${escapeHtml(item.ebookPrice)}</strong></span>` : ''}
-                </div>
-              ` : ''}
+              ${pricesHtml}
 
               ${item.note ? `
                 <div class="rounded-xl bg-amberbook-50/70 border border-amberbook-100 px-3 py-2 text-xs text-amberbook-900 leading-relaxed">
@@ -2310,41 +2375,43 @@
               ` : ''}
             </div>
 
-            <!-- Quick Library & Bookstore Shortcuts -->
-            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
-              <a href="${escapeHtml(tpmlUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center px-2 py-1.5 rounded-xl bg-pine-50 hover:bg-pine-100 text-pine-800 border border-pine-100 text-center transition-colors">
-                台北市圖 ↗
-              </a>
-              <a href="${escapeHtml(tphccUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center px-2 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-100 text-center transition-colors">
-                新北市圖 ↗
-              </a>
-              <a href="${escapeHtml(booksUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center px-2 py-1.5 rounded-xl bg-amberbook-50 hover:bg-amberbook-100 text-amberbook-800 border border-amberbook-200 text-center transition-colors">
-                博客來 ↗
-              </a>
-            </div>
-
-            <!-- Footer Actions -->
-            <div class="pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-1.5">
-                <select data-wish-quick-status="${escapeHtml(item.id)}" aria-label="變更狀態" class="h-9 pl-2 pr-6 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-slate-700 focus:border-pine-600 focus:outline-none">
-                  <option value="want_borrow" ${item.status === 'want_borrow' ? 'selected' : ''}>想借閱</option>
-                  <option value="want_buy" ${item.status === 'want_buy' ? 'selected' : ''}>考慮購買</option>
-                  <option value="done" ${item.status === 'done' ? 'selected' : ''}>已完成</option>
-                </select>
-                ${addedDate ? `<span class="text-[11px] text-slate-400 tabular-nums hidden sm:inline">${escapeHtml(addedDate)}</span>` : ''}
+            ${compact ? '' : `
+              <!-- Quick Library & Bookstore Shortcuts -->
+              <div class="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
+                <a href="${escapeHtml(tpmlUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center px-2 py-1.5 rounded-xl bg-pine-50 hover:bg-pine-100 text-pine-800 border border-pine-100 text-center transition-colors">
+                  台北市圖 ↗
+                </a>
+                <a href="${escapeHtml(tphccUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center px-2 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-100 text-center transition-colors">
+                  新北市圖 ↗
+                </a>
+                <a href="${escapeHtml(booksUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex items-center justify-center px-2 py-1.5 rounded-xl bg-amberbook-50 hover:bg-amberbook-100 text-amberbook-800 border border-amberbook-200 text-center transition-colors">
+                  博客來 ↗
+                </a>
               </div>
 
-              <div class="flex items-center gap-1">
-                ${isConfirmingDel ? `
-                  <button type="button" data-wish-del-confirm="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認刪除</button>
-                  <button type="button" data-wish-del-cancel class="px-2 py-1.5 rounded-lg bg-stone-100 text-slate-600 text-xs">取消</button>
-                ` : `
-                  <button type="button" data-wish-to-ebook="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-indigo-700 hover:bg-indigo-50 font-medium transition-colors" title="已買電子書？點此轉入電子書庫">轉電子書</button>
-                  <button type="button" data-wish-edit="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-600 hover:bg-stone-100 font-medium transition-colors">編輯</button>
-                  <button type="button" data-wish-del-ask="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">刪除</button>
-                `}
+              <!-- Footer Actions -->
+              <div class="pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5">
+                  <select data-wish-quick-status="${escapeHtml(item.id)}" aria-label="變更狀態" class="h-9 pl-2 pr-6 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-slate-700 focus:border-pine-600 focus:outline-none">
+                    <option value="want_borrow" ${item.status === 'want_borrow' ? 'selected' : ''}>想借閱</option>
+                    <option value="want_buy" ${item.status === 'want_buy' ? 'selected' : ''}>考慮購買</option>
+                    <option value="done" ${item.status === 'done' ? 'selected' : ''}>已完成</option>
+                  </select>
+                  ${addedDate ? `<span class="text-[11px] text-slate-400 tabular-nums hidden sm:inline">${escapeHtml(addedDate)}</span>` : ''}
+                </div>
+
+                <div class="flex items-center gap-1">
+                  ${isConfirmingDel ? `
+                    <button type="button" data-wish-del-confirm="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認刪除</button>
+                    <button type="button" data-wish-del-cancel class="px-2 py-1.5 rounded-lg bg-stone-100 text-slate-600 text-xs">取消</button>
+                  ` : `
+                    <button type="button" data-wish-to-ebook="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-indigo-700 hover:bg-indigo-50 font-medium transition-colors" title="已買電子書？點此轉入電子書庫">轉電子書</button>
+                    <button type="button" data-wish-edit="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-600 hover:bg-stone-100 font-medium transition-colors">編輯</button>
+                    <button type="button" data-wish-del-ask="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">刪除</button>
+                  `}
+                </div>
               </div>
-            </div>
+            `}
           </article>
         `;
       }
@@ -2544,11 +2611,37 @@
         const tokens = normalizeText(rawQuery).toLowerCase().split(/\s+/).filter(Boolean);
 
         if (qCode.length >= 5 && eb.isbn && normalizeCode(eb.isbn).includes(qCode)) return true;
-        if (qNorm && (normalizeForMatch(eb.title).includes(qNorm) || normalizeForMatch(eb.author).includes(qNorm) || normalizeForMatch(eb.platform).includes(qNorm))) {
+        if (qNorm && (
+          normalizeForMatch(eb.titleZh || eb.title).includes(qNorm)
+          || normalizeForMatch(eb.titleOrig || '').includes(qNorm)
+          || normalizeForMatch(eb.author).includes(qNorm)
+          || normalizeForMatch(eb.platform).includes(qNorm)
+          || normalizeForMatch(eb.note).includes(qNorm)
+        )) {
           return true;
         }
         if (tokens.length > 1) {
-          const haystack = `${eb.title} ${eb.author} ${eb.platform} ${eb.note} ${eb.isbn}`.toLowerCase();
+          const haystack = `${eb.titleZh || ''} ${eb.titleOrig || ''} ${eb.title || ''} ${eb.author} ${eb.platform} ${eb.note} ${eb.isbn}`.toLowerCase();
+          return tokens.every((t) => haystack.includes(t));
+        }
+        return false;
+      }
+
+      function matchWishlistQuery(w, rawQuery) {
+        const qNorm = normalizeForMatch(rawQuery);
+        const qCode = normalizeCode(rawQuery);
+        const tokens = normalizeText(rawQuery).toLowerCase().split(/\s+/).filter(Boolean);
+
+        if (qCode.length >= 5 && w.isbn && normalizeCode(w.isbn).includes(qCode)) return true;
+        if (qNorm && (
+          normalizeForMatch(w.title).includes(qNorm)
+          || normalizeForMatch(w.author).includes(qNorm)
+          || normalizeForMatch(w.note).includes(qNorm)
+        )) {
+          return true;
+        }
+        if (tokens.length > 1) {
+          const haystack = `${w.title} ${w.author} ${w.note} ${w.isbn}`.toLowerCase();
           return tokens.every((t) => haystack.includes(t));
         }
         return false;
@@ -2557,6 +2650,7 @@
       function renderLibrarySearchResults() {
         const total = state.searchMatches.length;
         const ebookCount = state.searchEbookMatches.length;
+        const wishCount = state.searchWishlistMatches.length;
 
         const badges = [];
         if (ebookCount > 0) {
@@ -2564,6 +2658,13 @@
           badges.push(`
             <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
               ✓ 已購電子書（${escapeHtml(platforms)}）
+            </span>
+          `);
+        }
+        if (wishCount > 0) {
+          badges.push(`
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amberbook-100 text-amberbook-800 border border-amberbook-200">
+              ✓ 待看／待買已收錄（${wishCount} 本）
             </span>
           `);
         }
@@ -2591,6 +2692,17 @@
         } else {
           dom.searchEbookMatchesWrap.classList.add('hidden');
           dom.searchEbookMatchesList.innerHTML = '';
+        }
+
+        // Wishlist matches section
+        if (wishCount > 0) {
+          dom.searchWishlistMatchesWrap.classList.remove('hidden');
+          dom.searchWishlistMatchesList.innerHTML = state.searchWishlistMatches
+            .map((w) => renderWishlistCard(w, { compact: true }))
+            .join('');
+        } else {
+          dom.searchWishlistMatchesWrap.classList.add('hidden');
+          dom.searchWishlistMatchesList.innerHTML = '';
         }
 
         if (total === 0) {
@@ -2811,6 +2923,7 @@
 
         state.searchMatches = matches;
         state.searchEbookMatches = state.ebooks.filter((eb) => matchEbookQuery(eb, query));
+        state.searchWishlistMatches = state.wishlist.filter((w) => matchWishlistQuery(w, query));
         renderLibrarySearchResults();
 
         renderBooksComLoading(query);
@@ -3170,22 +3283,26 @@
         ws1['!cols'] = autoFitSheetCols(h1, r1, 1);
 
         // Sheet 2: 電子書清單
-        const h2 = ['序號', '購買平台', '書名', '作者', '閱讀進度', '購買日期', '購買金額', 'ISBN', '備註'];
+        const h2 = ['序號', '購買平台', '書名（中文）', '書名（原文）', '作者', '閱讀進度', '購買日期', '實體書-售價（台幣）', '實體書-售價（外幣）', '電子書-售價（台幣）', '電子書-售價（外幣）', 'ISBN', '備註', '來源'];
         const r2 = sortEbooks([...state.ebooks]).map((eb, i) => [
-          i + 1, eb.platform || '', eb.title, eb.author || '',
+          i + 1, eb.platform || '', eb.titleZh || (!eb.titleOrig ? eb.title : ''), eb.titleOrig || '', eb.author || '',
           EBOOK_STATUS_META[eb.readStatus]?.label || '未讀',
-          eb.purchaseDate || '', eb.price || '', eb.isbn || '', eb.note || '',
+          eb.purchaseDate || '',
+          eb.physicalPriceTwd || '', eb.physicalPriceFx || '', eb.ebookPriceTwd || eb.price || '', eb.ebookPriceFx || '',
+          eb.isbn || '', eb.note || '', eb.ledgerSource || '手動登記',
         ]);
         const ws2 = XLSX.utils.aoa_to_sheet([h2, ...r2]);
         ws2['!cols'] = autoFitSheetCols(h2, r2, 2);
 
         // Sheet 3: 待看待買清單
-        const h3 = ['序號', '狀態', '書名', '作者', '實體書售價', '電子書售價', '備註', '是否曾借閱', '已購電子書平台', '加入日期', '博客來連結'];
+        const h3 = ['序號', '狀態', '書名', '作者', '實體書-售價（台幣）', '實體書-售價（外幣）', '電子書-售價（台幣）', '電子書-售價（外幣）', '備註', '是否曾借閱', '已購電子書平台', '加入日期', '博客來連結'];
         const r3 = sortWishlist([...state.wishlist]).map((w, i) => {
           const ownedPlatforms = [...new Set(findMatchingEbooks(w.title, w.isbn).map((e) => e.platform))].join('、');
           return [
             i + 1, WISH_STATUS_META[w.status]?.label || '想借閱', w.title, w.author || '',
-            w.physicalPrice || '', w.ebookPrice || '', w.note || '',
+            w.physicalPriceTwd || w.physicalPrice || '', w.physicalPriceFx || '',
+            w.ebookPriceTwd || w.ebookPrice || '', w.ebookPriceFx || '',
+            w.note || '',
             hasBorrowedBook(w.title, w.isbn) ? '是' : '否',
             ownedPlatforms, formatDateYMD(w.createdAt) || '', w.productUrl || '',
           ];
@@ -3224,7 +3341,7 @@
         XLSX.utils.book_append_sheet(wb, ws3, '待看待買清單');
         XLSX.utils.book_append_sheet(wb, ws4, '統計摘要');
 
-        const fileName = `圖書管理整合總表_${getTimestampTag()}.xlsx`;
+        const fileName = `我的圖書管理員_整合總表_${getTimestampTag()}.xlsx`;
         XLSX.writeFile(wb, fileName);
         showToast(`已匯出整合 Excel（含借閱、電子書、待看清單）：${fileName}`, 'success');
       }
@@ -3247,8 +3364,8 @@
           return;
         }
         const payload = {
-          app: 'TaipeiDualLibraryManager',
-          version: 4,
+          app: 'MyBookManager',
+          version: 5,
           exportedAt: new Date().toISOString(),
           count: state.records.length,
           ebooksCount: state.ebooks.length,
@@ -3257,7 +3374,7 @@
           ebooks: state.ebooks,
           wishlist: state.wishlist,
         };
-        const filename = `圖書管理完整備份_${getTimestampTag()}.json`;
+        const filename = `我的圖書管理員_完整備份_${getTimestampTag()}.json`;
         downloadBlob(JSON.stringify(payload, null, 2), 'application/json;charset=utf-8', filename);
         showToast(`已匯出 JSON 備份（借閱 ${state.records.length}、電子書 ${state.ebooks.length}、待看 ${state.wishlist.length}）`, 'success');
       }
@@ -3868,20 +3985,24 @@
         state.editingEbookId = existing ? existing.id : null;
         dom.ebookModalTitle.textContent = existing ? '編輯已購電子書' : '登記已購電子書';
 
-        dom.ebookTitleInput.value = prefill.title ?? existing?.title ?? '';
+        dom.ebookTitleZhInput.value = prefill.titleZh ?? prefill.title ?? existing?.titleZh ?? (!existing?.titleOrig ? (existing?.title ?? '') : '');
+        dom.ebookTitleOrigInput.value = prefill.titleOrig ?? existing?.titleOrig ?? '';
         dom.ebookPlatformInput.value = prefill.platform ?? existing?.platform ?? '';
         dom.ebookAuthorInput.value = prefill.author ?? existing?.author ?? '';
         dom.ebookPurchaseDateInput.value = prefill.purchaseDate
           ? ymdToInputDate(formatDateYMD(prefill.purchaseDate))
           : (existing?.purchaseDate ? ymdToInputDate(existing.purchaseDate) : new Date().toISOString().slice(0, 10));
-        dom.ebookPriceInput.value = prefill.price ?? existing?.price ?? '';
+        dom.ebookPhysicalPriceTwdInput.value = prefill.physicalPriceTwd ?? prefill.physicalPrice ?? existing?.physicalPriceTwd ?? '';
+        dom.ebookPhysicalPriceFxInput.value = prefill.physicalPriceFx ?? existing?.physicalPriceFx ?? '';
+        dom.ebookEbookPriceTwdInput.value = prefill.ebookPriceTwd ?? prefill.ebookPrice ?? prefill.price ?? existing?.ebookPriceTwd ?? existing?.price ?? '';
+        dom.ebookEbookPriceFxInput.value = prefill.ebookPriceFx ?? existing?.ebookPriceFx ?? '';
         dom.ebookIsbnInput.value = prefill.isbn ?? existing?.isbn ?? '';
         dom.ebookNoteInput.value = prefill.note ?? existing?.note ?? '';
 
         setEbookStatusChoice(prefill.readStatus || existing?.readStatus || 'unread');
         openModal('ebookModal');
         setTimeout(() => {
-          if (!dom.ebookTitleInput.value) dom.ebookTitleInput.focus();
+          if (!dom.ebookTitleZhInput.value && !dom.ebookTitleOrigInput.value) dom.ebookTitleZhInput.focus();
           else if (!dom.ebookPlatformInput.value) dom.ebookPlatformInput.focus();
           else dom.ebookNoteInput.focus();
         }, 60);
@@ -3917,8 +4038,10 @@
         dom.wishAuthorInput.value = prefill.author ?? existing?.author ?? '';
         dom.wishIsbnInput.value = prefill.isbn ?? existing?.isbn ?? '';
         dom.wishNoteInput.value = prefill.note ?? existing?.note ?? '';
-        dom.wishPhysicalPriceInput.value = prefill.physicalPrice ?? existing?.physicalPrice ?? '';
-        dom.wishEbookPriceInput.value = prefill.ebookPrice ?? existing?.ebookPrice ?? '';
+        dom.wishPhysicalPriceTwdInput.value = prefill.physicalPriceTwd ?? prefill.physicalPrice ?? existing?.physicalPriceTwd ?? existing?.physicalPrice ?? '';
+        dom.wishPhysicalPriceFxInput.value = prefill.physicalPriceFx ?? existing?.physicalPriceFx ?? '';
+        dom.wishEbookPriceTwdInput.value = prefill.ebookPriceTwd ?? prefill.ebookPrice ?? existing?.ebookPriceTwd ?? existing?.ebookPrice ?? '';
+        dom.wishEbookPriceFxInput.value = prefill.ebookPriceFx ?? existing?.ebookPriceFx ?? '';
         dom.wishProductUrlInput.value = prefill.productUrl ?? existing?.productUrl ?? '';
         dom.wishSummaryInput.value = prefill.summary ?? existing?.summary ?? '';
 
@@ -3987,21 +4110,26 @@
         dom.ebookForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           dom.ebookFormError.classList.add('hidden');
-          const title = normalizeText(dom.ebookTitleInput.value);
+          const titleZh = normalizeText(dom.ebookTitleZhInput.value);
+          const titleOrig = normalizeText(dom.ebookTitleOrigInput.value);
           const platform = normalizeText(dom.ebookPlatformInput.value);
-          if (!title || !platform) {
-            dom.ebookFormError.textContent = '請填寫必填欄位：書名與購買平台。';
+          if ((!titleZh && !titleOrig) || !platform) {
+            dom.ebookFormError.textContent = '請填寫書名（中文或原文至少一項）與購買平台。';
             dom.ebookFormError.classList.remove('hidden');
             return;
           }
 
           const saved = await upsertEbookItem({
             id: state.editingEbookId,
-            title,
+            titleZh,
+            titleOrig,
             platform,
             author: dom.ebookAuthorInput.value,
             purchaseDate: dom.ebookPurchaseDateInput.value,
-            price: dom.ebookPriceInput.value,
+            physicalPriceTwd: dom.ebookPhysicalPriceTwdInput.value,
+            physicalPriceFx: dom.ebookPhysicalPriceFxInput.value,
+            ebookPriceTwd: dom.ebookEbookPriceTwdInput.value,
+            ebookPriceFx: dom.ebookEbookPriceFxInput.value,
             isbn: dom.ebookIsbnInput.value,
             note: dom.ebookNoteInput.value,
             readStatus: state.editingEbookStatus,
@@ -4009,7 +4137,7 @@
 
           if (saved) {
             closeModal('ebookModal');
-            showToast(`已儲存電子書：《${saved.title}》（${saved.platform}）`, 'success');
+            showToast(`已儲存電子書：《${getEbookPrimaryTitle(saved)}》（${saved.platform}）`, 'success');
             if (state.activeQuery) {
               state.searchEbookMatches = state.ebooks.filter((eb) => matchEbookQuery(eb, state.activeQuery));
               renderLibrarySearchResults();
@@ -4073,8 +4201,10 @@
             author: dom.wishAuthorInput.value,
             isbn: dom.wishIsbnInput.value,
             note: dom.wishNoteInput.value,
-            physicalPrice: dom.wishPhysicalPriceInput.value,
-            ebookPrice: dom.wishEbookPriceInput.value,
+            physicalPriceTwd: dom.wishPhysicalPriceTwdInput.value,
+            physicalPriceFx: dom.wishPhysicalPriceFxInput.value,
+            ebookPriceTwd: dom.wishEbookPriceTwdInput.value,
+            ebookPriceFx: dom.wishEbookPriceFxInput.value,
             productUrl: dom.wishProductUrlInput.value,
             summary: dom.wishSummaryInput.value,
             status: state.editingWishlistStatus,
@@ -4084,6 +4214,8 @@
             closeModal('wishlistModal');
             showToast(`已收錄至待看／待買清單：《${saved.title}》`, 'success');
             if (state.activeQuery) {
+              state.searchWishlistMatches = state.wishlist.filter((w) => matchWishlistQuery(w, state.activeQuery));
+              renderLibrarySearchResults();
               const cached = state.booksCache.get(normalizeText(state.activeQuery).toLowerCase());
               if (cached) renderBooksComResults(cached, state.activeQuery);
             } else if (state.activeHomeTab === 'wishlist') {
@@ -4194,7 +4326,7 @@
             if (item) {
               openWishlistModal({
                 title: item.title, author: item.author, isbn: item.isbn || '',
-                physicalPrice: item.physicalPrice || '', ebookPrice: item.ebookPrice || '',
+                physicalPriceTwd: item.physicalPrice || '', ebookPriceTwd: item.ebookPrice || '',
                 productUrl: item.productUrl || '', summary: item.summary || '', status: 'want_borrow',
               });
             }
@@ -4206,8 +4338,9 @@
             const item = state.lastBooksItems[parseInt(saveEbookBooksBtn.getAttribute('data-save-ebook-books-idx'), 10)];
             if (item) {
               openEbookModal({
-                title: item.title, author: item.author, isbn: item.isbn || '',
-                price: item.ebookPrice && !/無電子書|請至博客來/.test(item.ebookPrice) ? item.ebookPrice : '',
+                titleZh: item.title, author: item.author, isbn: item.isbn || '',
+                physicalPriceTwd: item.physicalPrice && !/未提供|請至博客來/.test(item.physicalPrice) ? item.physicalPrice : '',
+                ebookPriceTwd: item.ebookPrice && !/無電子書|請至博客來/.test(item.ebookPrice) ? item.ebookPrice : '',
                 platform: '博客來',
               });
             }
@@ -4254,8 +4387,11 @@
             const w = state.wishlist.find((x) => x.id === wishToEbookBtn.getAttribute('data-wish-to-ebook'));
             if (w) {
               openEbookModal({
-                title: w.title, author: w.author, isbn: w.isbn,
-                price: w.ebookPrice && !/無電子書|請至博客來/.test(w.ebookPrice) ? w.ebookPrice : '',
+                titleZh: w.title, author: w.author, isbn: w.isbn,
+                physicalPriceTwd: w.physicalPriceTwd || w.physicalPrice || '',
+                physicalPriceFx: w.physicalPriceFx || '',
+                ebookPriceTwd: (w.ebookPriceTwd || w.ebookPrice || '') && !/無電子書|請至博客來/.test(w.ebookPriceTwd || w.ebookPrice || '') ? (w.ebookPriceTwd || w.ebookPrice) : '',
+                ebookPriceFx: w.ebookPriceFx || '',
                 note: w.note,
               });
             }
@@ -4503,6 +4639,70 @@
       }
 
       /* ===================================================================
+       * 14.5 LEDGER INTEGRATION BRIDGE (預備：與「記帳本」書籍消費連動)
+       * =================================================================== */
+      const LedgerBridge = {
+        async ingestExpenses(items = []) {
+          if (!Array.isArray(items) || items.length === 0) return { added: 0 };
+          let added = 0;
+          for (const it of items) {
+            if (!it) continue;
+            const res = await upsertEbookItem({
+              titleZh: it.titleZh || it.title || '',
+              titleOrig: it.titleOrig || '',
+              author: it.author || '',
+              platform: it.platform || '記帳本匯入',
+              purchaseDate: it.purchaseDate || it.date || '',
+              physicalPriceTwd: it.physicalPriceTwd || '',
+              physicalPriceFx: it.physicalPriceFx || '',
+              ebookPriceTwd: it.ebookPriceTwd || it.price || '',
+              ebookPriceFx: it.ebookPriceFx || '',
+              isbn: it.isbn || '',
+              note: it.note || '',
+              ledgerRefId: it.ledgerRefId || it.id || '',
+              ledgerSource: '記帳本連動',
+            }, { autoSync: false });
+            if (res) added++;
+          }
+          if (added > 0) {
+            if (state.activeQuery) executeDualTrackSearch(state.activeQuery);
+            else renderHomeView();
+            showToast(`已從記帳本連動匯入 ${added} 筆書籍消費紀錄`, 'success', 4200);
+            if (CloudSync.isConfigured() && state.syncConfig.autoPush) {
+              CloudSync.push({ silent: true });
+            }
+          }
+          return { added };
+        },
+
+        async checkHashImport() {
+          try {
+            const hash = window.location.hash || '';
+            if (!hash.startsWith('#import-ledger=')) return false;
+            const encoded = decodeURIComponent(hash.slice(15));
+            const jsonStr = decodeURIComponent(escape(atob(encoded.replace(/-/g, '+').replace(/_/g, '/'))));
+            const payload = JSON.parse(jsonStr);
+            const items = Array.isArray(payload) ? payload : (Array.isArray(payload.items) ? payload.items : [payload]);
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+            }
+            await this.ingestExpenses(items);
+            return true;
+          } catch (err) {
+            console.warn('[LedgerBridge] Hash import parse failed:', err);
+            return false;
+          }
+        },
+      };
+
+      // Expose clean JS bridge for future same-origin / PWA / iframe Ledger integration
+      window.MyBookManagerBridge = {
+        version: '5.0',
+        ingestLedgerExpenses: (items) => LedgerBridge.ingestExpenses(items),
+        getStats: () => computeLibraryStats(),
+      };
+
+      /* ===================================================================
        * 15. INITIALIZATION
        * =================================================================== */
       async function bootstrap() {
@@ -4520,11 +4720,13 @@
         ]);
 
         state.records = sortRecordsByDateDesc(loadedRecords);
-        state.ebooks = sortEbooks(loadedEbooks);
-        state.wishlist = sortWishlist(loadedWishlist);
+        state.ebooks = sortEbooks(loadedEbooks.map(normalizeEbookRecord));
+        state.wishlist = sortWishlist(loadedWishlist.map(normalizeWishlistRecord));
         rebuildDedupIndex();
         updateStatsUI();
         renderHomeView();
+
+        await LedgerBridge.checkHashImport();
 
         if (onboardedFromHash || (CloudSync.isConfigured() && state.syncConfig.autoPull)) {
           CloudSync.pull({ silent: !onboardedFromHash });

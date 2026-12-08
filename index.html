@@ -423,21 +423,37 @@
           </div>
         </div>
 
-        <!-- BLOCK 2 (Following): 2. 博客來記錄 · 書籍摘要 -->
+        <!-- BLOCK 2 (Following): 2. 書籍網站檢索（博客來為主，可切換誠品線上 / Google 圖書） -->
         <div id="booksComSectionCol" class="lg:col-span-5 space-y-4">
           <div class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-stone-100">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amberbook-600 text-white text-xs font-bold shrink-0">2</span>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">博客來記錄 · 書籍摘要</h2>
+            <div class="pb-3 mb-3.5 border-b border-stone-100 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amberbook-600 text-white text-xs font-bold shrink-0">2</span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">書籍網站檢索 · 摘要</h2>
+                </div>
+                <a href="https://books.google.com/books?uid=109797318838473512601&hl=zh-TW" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 hover:underline shrink-0">
+                  我的 Google 書櫃 ↗
+                </a>
               </div>
-              <a id="booksDirectSearchLink" href="https://search.books.com.tw/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-amberbook-700 hover:text-amberbook-600 hover:underline shrink-0">
-                <span>前往 books.com.tw</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
-              </a>
+
+              <!-- 3-Site Switcher Tabs (Primary: 博客來) -->
+              <div id="externalSiteTabs" class="grid grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1" role="tablist" aria-label="外部書籍網站切換">
+                <button type="button" role="tab" data-ext-site="books" aria-selected="true" class="min-h-[38px] px-2 py-1.5 rounded-lg bg-white text-amberbook-800 text-xs font-bold shadow-xs transition-all">博客來（主）</button>
+                <button type="button" role="tab" data-ext-site="eslite" aria-selected="false" class="min-h-[38px] px-2 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition-all">誠品線上</button>
+                <button type="button" role="tab" data-ext-site="google" aria-selected="false" class="min-h-[38px] px-2 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition-all">Google 圖書</button>
+              </div>
+
+              <!-- Direct External Quick-Search Links -->
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+                <span class="text-slate-400">直達搜尋：</span>
+                <a id="booksDirectSearchLink" href="https://search.books.com.tw/" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-amberbook-50 hover:bg-amberbook-100 text-amberbook-800 border border-amberbook-200 transition-colors">博客來 ↗</a>
+                <a id="esliteDirectSearchLink" href="https://www.eslite.com/category/1/3" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors">誠品 ↗</a>
+                <a id="googleBooksDirectSearchLink" href="https://books.google.com/books?uid=109797318838473512601&hl=zh-TW" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition-colors">Google 圖書 ↗</a>
+              </div>
             </div>
 
-            <!-- Books.com.tw Loading / Results Container -->
+            <!-- External Book Site Loading / Results Container -->
             <div id="booksComResultsContainer" class="space-y-4"></div>
           </div>
         </div>
@@ -1018,6 +1034,9 @@
         ebooks: [],            // Purchased e-books across platforms
         wishlist: [],          // Want-to-read / want-to-buy books
         booksCache: new Map(), // query -> { items, fetchedAt, mode }
+        esliteCache: new Map(),
+        googleBooksCache: new Map(),
+        activeExtSite: 'books', // 'books' | 'eslite' | 'google'
         lastBooksItems: [],
         activeHomeTab: 'recent', // 'recent' | 'ebooks' | 'wishlist'
         ebookPlatformFilter: 'all',
@@ -1133,7 +1152,10 @@
         prevPageBtn: $('prevPageBtn'),
         nextPageBtn: $('nextPageBtn'),
         pageIndicator: $('pageIndicator'),
+        externalSiteTabs: $('externalSiteTabs'),
         booksDirectSearchLink: $('booksDirectSearchLink'),
+        esliteDirectSearchLink: $('esliteDirectSearchLink'),
+        googleBooksDirectSearchLink: $('googleBooksDirectSearchLink'),
         booksComResultsContainer: $('booksComResultsContainer'),
         // Manage modal
         manageModal: $('manageModal'),
@@ -2175,6 +2197,104 @@
         }
       }
 
+      async function fetchEsliteSummary(query) {
+        const cacheKey = normalizeText(query).toLowerCase();
+        if (state.esliteCache.has(cacheKey)) return state.esliteCache.get(cacheKey);
+
+        const apiUrl = `https://athena.eslite.com/api/v2/search?q=${encodeURIComponent(query)}&size=5`;
+        try {
+          const text = await fetchHtmlViaProxy(apiUrl, 8500);
+          const data = JSON.parse(text);
+          const rawHits = (data && data.hits && Array.isArray(data.hits.hit))
+            ? data.hits.hit
+            : (Array.isArray(data?.products) ? data.products : []);
+
+          const items = rawHits.slice(0, 5).map((h, idx) => {
+            const f = h.fields || h;
+            const sn = f.eslite_sn || f.product_guid || f.guid || '';
+            const title = normalizeText(f.name || f.title || '');
+            const author = Array.isArray(f.author) ? f.author.join('、') : normalizeText(f.author || '');
+            const finalP = f.final_price || f.retail_price || f.price;
+            const isEbook = /電子書/.test(title) || String(f.product_type || '').toLowerCase().includes('ebook');
+            const priceStr = finalP ? `NT$ ${Number(finalP).toLocaleString()}` : '';
+            const productUrl = sn
+              ? `https://www.eslite.com/product/${encodeURIComponent(sn)}`
+              : `https://www.eslite.com/Search?keyword=${encodeURIComponent(title || query)}`;
+            return {
+              itemId: sn || `eslite_${idx}`,
+              title: title || query,
+              author: author || '未標示',
+              isbn: normalizeCode(f.isbn13 || f.isbn || ''),
+              productUrl,
+              physicalPrice: isEbook ? '' : (priceStr || '請至誠品查看即時售價'),
+              ebookPrice: isEbook ? (priceStr || '請至誠品查看電子書售價') : '請至誠品查看電子書版',
+              summary: normalizeText(f.description || f.short_description || '') || '請點擊下方連結前往誠品線上檢視完整書籍介紹與庫存。',
+              toc: '',
+              siteKey: 'eslite',
+              siteLabel: '誠品線上',
+              defaultPlatform: '誠品',
+            };
+          }).filter((x) => x.title);
+
+          const res = { items, mode: items.length ? 'eslite' : 'eslite-empty', fetchedAt: Date.now() };
+          state.esliteCache.set(cacheKey, res);
+          return res;
+        } catch (err) {
+          console.warn('[Eslite] Proxy search failed:', err);
+          return { items: [], mode: 'fallback', fetchedAt: Date.now() };
+        }
+      }
+
+      async function fetchGoogleBooksSummary(query) {
+        const cacheKey = normalizeText(query).toLowerCase();
+        if (state.googleBooksCache.has(cacheKey)) return state.googleBooksCache.get(cacheKey);
+
+        const qParam = isIsbnLike(query) ? `isbn:${normalizeCode(query)}` : query;
+        try {
+          let url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qParam)}&maxResults=5&langRestrict=zh-TW`;
+          let txt = await fetchWithTimeout(url, 7500);
+          let data = JSON.parse(txt);
+          if (!data.items || data.items.length === 0) {
+            url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(qParam)}&maxResults=5`;
+            txt = await fetchWithTimeout(url, 7500);
+            data = JSON.parse(txt);
+          }
+
+          const items = (data.items || []).map((vol) => {
+            const info = vol.volumeInfo || {};
+            const sale = vol.saleInfo || {};
+            const isbnObj = (info.industryIdentifiers || []).find((x) => x.type === 'ISBN_13') || (info.industryIdentifiers || [])[0];
+            const retail = sale.retailPrice || sale.listPrice;
+            const isTwd = retail && retail.currencyCode === 'TWD';
+            const priceLabel = retail ? (isTwd ? `NT$ ${Math.round(retail.amount).toLocaleString()}` : `${retail.currencyCode} ${retail.amount}`) : '';
+            const fullTitle = info.subtitle ? `${info.title}：${info.subtitle}` : (info.title || query);
+            const metaLine = [info.publisher, info.publishedDate].filter(Boolean).join(' · ');
+            return {
+              itemId: vol.id,
+              title: fullTitle,
+              author: (info.authors || []).join('、') || '未標示',
+              isbn: isbnObj ? normalizeCode(isbnObj.identifier) : '',
+              productUrl: info.infoLink || info.previewLink || `https://www.google.com/search?tbm=bks&hl=zh-TW&q=${encodeURIComponent(fullTitle)}`,
+              physicalPrice: metaLine || '請至 Google 圖書查看版本',
+              ebookPrice: priceLabel || (sale.isEbook ? '提供 Google Play 電子書' : '無 Google Play 售價資訊'),
+              ebookPriceIsFx: Boolean(retail && !isTwd),
+              summary: info.description || '暫無內容簡介，請點擊下方連結前往 Google 圖書試閱或檢視詳細書目。',
+              toc: '',
+              siteKey: 'google',
+              siteLabel: 'Google 圖書',
+              defaultPlatform: 'Google Play 圖書',
+            };
+          });
+
+          const res = { items, mode: items.length ? 'google' : 'google-empty', fetchedAt: Date.now() };
+          state.googleBooksCache.set(cacheKey, res);
+          return res;
+        } catch (err) {
+          console.warn('[GoogleBooks] API fetch failed:', err);
+          return { items: [], mode: 'fallback', fetchedAt: Date.now() };
+        }
+      }
+
       async function fetchBooksComSummary(query) {
         const cacheKey = normalizeText(query).toLowerCase();
         if (state.booksCache.has(cacheKey)) return state.booksCache.get(cacheKey);
@@ -2648,11 +2768,13 @@
               ${item.note ? `<div class="text-[11px] text-amberbook-900 bg-amberbook-50/70 border border-amberbook-100 rounded-lg px-2 py-0.5 truncate" title="${escapeHtml(item.note)}">備註：${escapeHtml(item.note)}</div>` : ''}
             </div>
 
-            <!-- 5. 雙北館藏 & 博客來捷徑 -->
+            <!-- 5. 雙北館藏 & 書籍網站捷徑 -->
             <div class="flex flex-wrap items-center gap-1 text-[11px] font-medium pt-0.5 md:pt-0">
               <a href="${escapeHtml(tpmlUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-pine-50 hover:bg-pine-100 text-pine-800 border border-pine-100 transition-colors">北市圖↗</a>
               <a href="${escapeHtml(tphccUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-100 transition-colors">新北↗</a>
               <a href="${escapeHtml(booksUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-amberbook-50 hover:bg-amberbook-100 text-amberbook-800 border border-amberbook-200 transition-colors">博客來↗</a>
+              <a href="https://www.eslite.com/Search?keyword=${encodeURIComponent(item.title)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors">誠品↗</a>
+              <a href="https://www.google.com/search?tbm=bks&hl=zh-TW&q=${encodeURIComponent(item.title)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition-colors">Google↗</a>
             </div>
 
             <!-- 6. 操作：轉電子書 / 複製 / 編輯 / 刪除 -->
@@ -3006,10 +3128,38 @@
         }
       }
 
-      function renderBooksComLoading(query) {
-        const directUrl = `https://search.books.com.tw/search/query/key/${encodeURIComponent(query)}/cat/all`;
-        dom.booksDirectSearchLink.href = directUrl;
+      function updateExternalSiteLinksAndTabs(query) {
+        const q = normalizeText(query || '');
+        dom.booksDirectSearchLink.href = q
+          ? `https://search.books.com.tw/search/query/key/${encodeURIComponent(q)}/cat/all`
+          : 'https://search.books.com.tw/';
+        dom.esliteDirectSearchLink.href = q
+          ? `https://www.eslite.com/Search?keyword=${encodeURIComponent(q)}`
+          : 'https://www.eslite.com/category/1/3';
+        dom.googleBooksDirectSearchLink.href = q
+          ? `https://www.google.com/search?tbm=bks&hl=zh-TW&q=${encodeURIComponent(q)}`
+          : 'https://books.google.com/books?uid=109797318838473512601&hl=zh-TW';
+
+        dom.externalSiteTabs.querySelectorAll('[data-ext-site]').forEach((btn) => {
+          const site = btn.getAttribute('data-ext-site');
+          const active = site === state.activeExtSite;
+          btn.setAttribute('aria-selected', String(active));
+          if (active && site === 'books') {
+            btn.className = 'min-h-[38px] px-2 py-1.5 rounded-lg bg-white text-amberbook-800 text-xs font-bold shadow-xs transition-all';
+          } else if (active && site === 'eslite') {
+            btn.className = 'min-h-[38px] px-2 py-1.5 rounded-lg bg-white text-emerald-800 text-xs font-bold shadow-xs transition-all';
+          } else if (active) {
+            btn.className = 'min-h-[38px] px-2 py-1.5 rounded-lg bg-white text-blue-800 text-xs font-bold shadow-xs transition-all';
+          } else {
+            btn.className = 'min-h-[38px] px-2 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-semibold transition-all';
+          }
+        });
+      }
+
+      function renderBooksComLoading(query, site = 'books') {
+        updateExternalSiteLinksAndTabs(query);
         state.lastBooksItems = [];
+        const label = site === 'eslite' ? '誠品線上' : (site === 'google' ? 'Google 圖書' : '博客來');
         dom.booksComResultsContainer.innerHTML = `
           <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-5 space-y-3 animate-pulse">
             <div class="space-y-2">
@@ -3021,14 +3171,20 @@
               <div class="h-3 bg-stone-200 rounded w-full"></div>
               <div class="h-3 bg-stone-200 rounded w-5/6"></div>
             </div>
-            <p class="text-xs text-slate-500 text-center pt-1">正在同步檢索博客來書籍摘要、售價與章節目錄…</p>
+            <p class="text-xs text-slate-500 text-center pt-1">正在檢索${label}書籍摘要與售價…</p>
           </div>
         `;
       }
 
-      function renderBooksComResults(result, query) {
-        const directUrl = `https://search.books.com.tw/search/query/key/${encodeURIComponent(query)}/cat/all`;
-        dom.booksDirectSearchLink.href = directUrl;
+      function renderBooksComResults(result, query, site = 'books') {
+        updateExternalSiteLinksAndTabs(query);
+        const siteLabel = site === 'eslite' ? '誠品線上' : (site === 'google' ? 'Google 圖書' : '博客來');
+        const directUrl = site === 'eslite'
+          ? `https://www.eslite.com/Search?keyword=${encodeURIComponent(query)}`
+          : (site === 'google'
+            ? `https://www.google.com/search?tbm=bks&hl=zh-TW&q=${encodeURIComponent(query)}`
+            : `https://search.books.com.tw/search/query/key/${encodeURIComponent(query)}/cat/all`);
+
         state.lastBooksItems = (result && Array.isArray(result.items)) ? result.items : [];
 
         if (state.lastBooksItems.length === 0) {
@@ -3036,16 +3192,18 @@
           dom.booksComResultsContainer.innerHTML = `
             <div class="rounded-xl bg-amberbook-50/70 border border-amberbook-200 p-5 space-y-3">
               <p class="text-sm font-semibold text-amberbook-900">
-                ${isFallback ? '博客來即時連線受跨網域代理限制' : `博客來查無「${escapeHtml(query)}」的直接結果`}
+                ${isFallback ? `${siteLabel}即時連線受跨網域代理限制` : `${siteLabel}查無「${escapeHtml(query)}」的直接結果`}
               </p>
               <p class="text-xs text-amberbook-800/80 leading-relaxed">
                 ${isFallback
-                  ? '由於純前端架構需透過公開 CORS 代理存取博客來，目前代理暫時忙碌或受限。您可以直接前往博客來查看，或先將此書名收錄至電子書庫／待看清單。'
-                  : '若使用館藏條碼查詢，建議改以「書名」或「ISBN」檢索以取得博客來詳細摘要。'}
+                  ? (site === 'google'
+                    ? '目前網路環境暫時無法直接連線 Google Books API，您可以點擊下方按鈕於新視窗直接查看 Google 圖書搜尋結果。'
+                    : `您可以點擊下方按鈕於新視窗直接查看${siteLabel}搜尋結果，或切換至「Google 圖書」分頁即時取得公開書目摘要。`)
+                  : '若使用館藏條碼查詢，建議改以「書名」或「ISBN」檢索，或切換其他書籍網站分頁查詢。'}
               </p>
               <div class="flex flex-wrap gap-2">
                 <a href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-xs font-semibold transition-colors">
-                  前往博客來搜尋 ↗
+                  前往${siteLabel}搜尋 ↗
                 </a>
                 <button type="button" data-quick-save-ebook-query class="touch-target inline-flex items-center justify-center px-3 py-2.5 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-800 text-xs font-semibold transition-colors">
                   ＋ 登記電子書
@@ -3059,16 +3217,17 @@
           return;
         }
 
-        const fallbackBanner = result.mode === 'fallback'
+        const fallbackBanner = (site === 'books' && result.mode === 'fallback')
           ? `<div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
                博客來即時抓取暫受 CORS 代理限制，以下先顯示公開書目摘要，並提供直達博客來頁面與一鍵收錄功能。
              </div>`
           : '';
 
         const cardsHtml = state.lastBooksItems.map((item, idx) => {
-          const physicalPrice = item.physicalPrice || '未提供 / 請見博客來';
-          const ebookPrice = item.ebookPrice || '無電子書資訊 / 請見博客來';
-          const summaryText = item.summary || '暫無重點摘要，請點擊下方博客來連結檢視完整介紹。';
+          const itemSiteLabel = item.siteLabel || siteLabel;
+          const physicalPrice = item.physicalPrice || `未提供 / 請見${itemSiteLabel}`;
+          const ebookPrice = item.ebookPrice || `無電子書資訊 / 請見${itemSiteLabel}`;
+          const summaryText = item.summary || `暫無重點摘要，請點擊下方${itemSiteLabel}連結檢視完整介紹。`;
           const hasToc = Boolean(item.toc && item.toc.trim());
           const tocId = `toc_panel_${idx}_${Date.now()}`;
           const existingWish = findExistingWishlistItem(item.title, item.isbn || '');
@@ -3076,7 +3235,6 @@
 
           return `
             <article class="rounded-2xl border border-stone-200 bg-paper/60 p-4 space-y-3.5">
-              <!-- Title + Author + Prices (No Cover Preview) -->
               <div class="space-y-1.5">
                 <h3 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
                   <a href="${escapeHtml(item.productUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-amberbook-700 hover:underline">
@@ -3088,7 +3246,7 @@
                 </p>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                   <div class="rounded-lg bg-white border border-stone-200/80 px-2.5 py-1.5">
-                    <div class="text-[10px] text-slate-400">售價 - 實體書</div>
+                    <div class="text-[10px] text-slate-400">${site === 'google' ? '出版資訊' : '售價 - 實體書'}</div>
                     <div class="text-xs font-bold text-slate-800 mt-0.5">${escapeHtml(physicalPrice)}</div>
                   </div>
                   <div class="rounded-lg bg-white border border-stone-200/80 px-2.5 py-1.5">
@@ -3098,30 +3256,29 @@
                 </div>
               </div>
 
-              <!-- Summary (重點摘要) -->
               <div class="bg-white rounded-xl border border-stone-200/70 p-3">
                 <div class="text-xs font-semibold text-slate-700 mb-1">重點摘要</div>
                 <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line line-clamp-4" data-expandable-summary>${escapeHtml(summaryText)}</p>
                 ${summaryText.length > 130 ? `<button type="button" data-toggle-summary class="mt-1 text-[11px] font-medium text-pine-700 hover:underline">展開完整摘要</button>` : ''}
               </div>
 
-              <!-- Table of Contents (目錄，可展開/收合) -->
-              <div class="bg-white rounded-xl border border-stone-200/70 overflow-hidden">
-                <button
-                  type="button"
-                  data-toggle-toc="${tocId}"
-                  aria-expanded="false"
-                  class="w-full touch-target px-3 py-2 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-stone-50 transition-colors"
-                >
-                  <span>目錄${hasToc ? '' : '（點選查看）'}</span>
-                  <svg class="w-4 h-4 text-slate-400 transition-transform" data-toc-icon fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
-                </button>
-                <div id="${tocId}" class="hidden px-3 pb-3 pt-1 border-t border-stone-100 text-xs text-slate-600 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
-                  ${hasToc ? escapeHtml(item.toc) : '此書於即時摘要中未附章節目錄，請點選下方連結至博客來商品頁瀏覽完整目錄。'}
+              ${site === 'books' ? `
+                <div class="bg-white rounded-xl border border-stone-200/70 overflow-hidden">
+                  <button
+                    type="button"
+                    data-toggle-toc="${tocId}"
+                    aria-expanded="false"
+                    class="w-full touch-target px-3 py-2 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-stone-50 transition-colors"
+                  >
+                    <span>目錄${hasToc ? '' : '（點選查看）'}</span>
+                    <svg class="w-4 h-4 text-slate-400 transition-transform" data-toc-icon fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                  </button>
+                  <div id="${tocId}" class="hidden px-3 pb-3 pt-1 border-t border-stone-100 text-xs text-slate-600 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">
+                    ${hasToc ? escapeHtml(item.toc) : '此書於即時摘要中未附章節目錄，請點選下方連結至博客來商品頁瀏覽完整目錄。'}
+                  </div>
                 </div>
-              </div>
+              ` : ''}
 
-              <!-- Action Row: Save to Wishlist + Record E-book + Books.com.tw Link -->
               <div class="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -3144,7 +3301,7 @@
               </div>
               <div class="flex flex-wrap gap-2">
                 <a href="${escapeHtml(item.productUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberbook-600 hover:bg-amberbook-700 text-white text-xs font-semibold shadow-xs transition-colors">
-                  <span>前往博客來商品頁</span>
+                  <span>前往${itemSiteLabel}頁面</span>
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
                 </a>
                 ${item.ebookUrl ? `
@@ -3158,6 +3315,17 @@
         }).join('');
 
         dom.booksComResultsContainer.innerHTML = fallbackBanner + cardsHtml;
+      }
+
+      async function loadActiveExternalSite(query, seq) {
+        const site = state.activeExtSite;
+        renderBooksComLoading(query, site);
+        let res;
+        if (site === 'eslite') res = await fetchEsliteSummary(query);
+        else if (site === 'google') res = await fetchGoogleBooksSummary(query);
+        else res = await fetchBooksComSummary(query);
+        if (seq !== state.searchRequestSeq) return;
+        renderBooksComResults(res, query, site);
       }
 
       async function executeDualTrackSearch(rawQuery) {
@@ -3177,6 +3345,7 @@
         dom.searchResultsView.classList.remove('hidden');
         dom.activeQueryText.textContent = query;
         state.currentPage = 1;
+        state.activeExtSite = 'books'; // Always prioritize 博客來 on new search
 
         const matches = [];
         for (const rec of state.records) {
@@ -3195,10 +3364,7 @@
         state.searchWishlistMatches = state.wishlist.filter((w) => matchWishlistQuery(w, query));
         renderLibrarySearchResults();
 
-        renderBooksComLoading(query);
-        const booksResult = await fetchBooksComSummary(query);
-        if (seq !== state.searchRequestSeq) return;
-        renderBooksComResults(booksResult, query);
+        await loadActiveExternalSite(query, seq);
       }
 
       function applyDesktopLayout() {
@@ -4630,6 +4796,17 @@
           dom.searchInput.focus();
         });
 
+        // External Book Site Switcher (博客來主 / 誠品線上 / Google 圖書)
+        dom.externalSiteTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-ext-site]');
+          if (!btn || !state.activeQuery) return;
+          const site = btn.getAttribute('data-ext-site');
+          if (site === state.activeExtSite) return;
+          state.activeExtSite = site;
+          const seq = ++state.searchRequestSeq;
+          loadActiveExternalSite(state.activeQuery, seq);
+        });
+
         // Desktop dual-column layout toggle
         dom.layoutSideBySideBtn.addEventListener('click', () => { state.desktopLayout = 'side-by-side'; applyDesktopLayout(); });
         dom.layoutStackedBtn.addEventListener('click', () => { state.desktopLayout = 'stacked'; applyDesktopLayout(); });
@@ -4684,11 +4861,13 @@
           if (saveEbookBooksBtn) {
             const item = state.lastBooksItems[parseInt(saveEbookBooksBtn.getAttribute('data-save-ebook-books-idx'), 10)];
             if (item) {
+              const rawEbookPrice = item.ebookPrice && !/無電子書|請至|無 Google|提供 Google/.test(item.ebookPrice) ? item.ebookPrice : '';
               openEbookModal({
                 titleZh: item.title, author: item.author, isbn: item.isbn || '',
-                physicalPriceTwd: item.physicalPrice && !/未提供|請至博客來/.test(item.physicalPrice) ? item.physicalPrice : '',
-                ebookPriceTwd: item.ebookPrice && !/無電子書|請至博客來/.test(item.ebookPrice) ? item.ebookPrice : '',
-                platform: '博客來',
+                physicalPriceTwd: item.physicalPrice && !/未提供|請至/.test(item.physicalPrice) && item.siteKey !== 'google' ? item.physicalPrice : '',
+                ebookPriceTwd: item.ebookPriceIsFx ? '' : rawEbookPrice,
+                ebookPriceFx: item.ebookPriceIsFx ? rawEbookPrice : '',
+                platform: item.defaultPlatform || '博客來',
               });
             }
             return;

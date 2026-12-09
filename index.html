@@ -209,24 +209,46 @@
 
     <!-- HOME VIEW (Default when search query is empty) -->
     <section id="homeView" aria-label="首頁書單與最近借閱">
-      <!-- Top Home Sub-navigation: 最近借閱 | 電子書 | 待看／待買 -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
-        <div class="inline-flex items-center max-w-full overflow-x-auto rounded-2xl bg-stone-200/70 p-1 gap-0.5" role="tablist" aria-label="首頁檢視切換">
-          <button id="homeTabRecentBtn" type="button" role="tab" aria-selected="true" class="touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-white text-slate-900 text-xs sm:text-sm font-bold shadow-sm transition-all">
-            <span>最近借閱</span>
-            <span id="homeCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pine-50 text-pine-800 border border-pine-100">0</span>
-          </button>
-          <button id="homeTabEbooksBtn" type="button" role="tab" aria-selected="false" class="touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all">
-            <span>已購書籍</span>
-            <span id="homeEbooksBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">0</span>
-          </button>
-          <button id="homeTabWishlistBtn" type="button" role="tab" aria-selected="false" class="touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all">
-            <span>待看／待買</span>
-            <span id="homeWishlistBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amberbook-50 text-amberbook-700 border border-amberbook-200">0</span>
+      <!-- Top Home Sub-navigation: Default order 待看／待買 → 電子書借閱 → 最近借閱 → 已購書籍 (Manually Reorderable) -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3 sm:mb-4">
+        <div class="flex flex-wrap items-center gap-2 max-w-full">
+          <div id="homeTabList" class="inline-flex items-center max-w-full overflow-x-auto rounded-2xl bg-stone-200/70 p-1 gap-0.5" role="tablist" aria-label="首頁檢視切換（可拖曳排序）">
+            <button id="homeTabWishlistBtn" data-home-tab="wishlist" draggable="true" type="button" role="tab" aria-selected="true" class="touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-white text-slate-900 text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer">
+              <span>待看／待買</span>
+              <span id="homeWishlistBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amberbook-50 text-amberbook-700 border border-amberbook-200">0</span>
+            </button>
+            <button id="homeTabEbookBorrowsBtn" data-home-tab="ebook_borrows" draggable="true" type="button" role="tab" aria-selected="false" class="touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+              <span>電子書借閱</span>
+              <span id="homeEbookBorrowsBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">0</span>
+            </button>
+            <button id="homeTabRecentBtn" data-home-tab="recent" draggable="true" type="button" role="tab" aria-selected="false" class="touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+              <span>最近借閱</span>
+              <span id="homeCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pine-50 text-pine-800 border border-pine-100">0</span>
+            </button>
+            <button id="homeTabEbooksBtn" data-home-tab="ebooks" draggable="true" type="button" role="tab" aria-selected="false" class="touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+              <span>已購書籍</span>
+              <span id="homeEbooksBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">0</span>
+            </button>
+          </div>
+          <button id="toggleTabSortModeBtn" type="button" class="touch-target inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 text-slate-600 hover:text-slate-900 text-xs font-medium transition-colors" title="手動調整分頁顯示順序（桌機亦可直接拖曳分頁）">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+            <span>排序</span>
           </button>
         </div>
 
-        <p id="homeSubHintText" class="text-xs text-slate-500">依借閱日期由近而遠排列（最近 20 筆）</p>
+        <p id="homeSubHintText" class="text-xs text-slate-500">支援一鍵查雙北館藏與博客來，借過或已購會自動提示</p>
+      </div>
+
+      <!-- Inline Manual Tab Order Editor Bar (Mobile & Desktop Friendly) -->
+      <div id="homeTabSortBar" class="hidden mb-4 rounded-2xl bg-white border border-stone-200/90 p-3 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-700">調整分頁順序（點擊 ← / → 移動，桌機亦可直接拖曳上方分頁）：</span>
+          <div class="flex items-center gap-1.5">
+            <button id="resetTabOrderBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-medium transition-colors">恢復預設</button>
+            <button id="doneTabSortBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">完成</button>
+          </div>
+        </div>
+        <div id="homeTabSortItems" class="flex flex-wrap items-center gap-2"></div>
       </div>
 
       <!-- SUBVIEW 1: Recent 20 Borrowed Books (List View, No Pagination) -->
@@ -311,6 +333,55 @@
         <div id="ebooksGrid" class="hidden bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden"></div>
       </div>
 
+      <!-- SUBVIEW 2.5: E-book Borrowing (電子書借閱) -->
+      <div id="ebookBorrowsSubView" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="ebookBorrowPlatformFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+            <select id="ebookBorrowTypeFilterSelect" aria-label="依書籍類型篩選借閱" class="h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none">
+              <option value="all">全部類型</option>
+              <option value="ebook">電子書</option>
+              <option value="physical">實體書</option>
+            </select>
+            <select id="ebookBorrowStatusFilterSelect" aria-label="依閱讀狀態篩選借閱" class="h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none">
+              <option value="all">全部進度</option>
+              <option value="unread">未讀</option>
+              <option value="reading">閱讀中</option>
+              <option value="finished">已讀完</option>
+            </select>
+            <select id="ebookBorrowSortSelect" aria-label="電子書借閱排序條件" class="h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none">
+              <option value="borrow_desc">排序：借閱日期（由近而遠）</option>
+              <option value="borrow_asc">排序：借閱日期（由遠而近）</option>
+              <option value="return_asc">排序：歸還日期（由近而遠）</option>
+              <option value="platform_asc">排序：借閱平台（分組）</option>
+              <option value="title_asc">排序：書名（中／原文）</option>
+              <option value="status_asc">排序：閱讀進度</option>
+            </select>
+          </div>
+          <button id="openAddEbookBorrowBtn" type="button" class="touch-target inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            新增電子書借閱
+          </button>
+        </div>
+
+        <div id="ebookBorrowsEmptyState" class="hidden bg-white rounded-2xl border border-stone-200/90 p-8 sm:p-12 text-center shadow-sm">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <h3 id="ebookBorrowsEmptyTitle" class="text-lg font-bold text-slate-900 mb-2">尚未登記任何電子書借閱</h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto mb-6 leading-relaxed">
+            記錄您在 HyRead、台灣雲端書庫、UDN 讀書館、華藝、Libby 等平台借閱的電子書與借閱／歸還日期，搜尋時也會一併比對提醒。
+          </p>
+          <button id="emptyAddEbookBorrowBtn" type="button" class="touch-target inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            登記第一筆電子書借閱
+          </button>
+        </div>
+
+        <div id="ebookBorrowsGrid" class="hidden bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden"></div>
+      </div>
+
       <!-- SUBVIEW 3: Wishlist (待看／待買清單) -->
       <div id="wishlistSubView" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -370,6 +441,9 @@
           <span class="text-sm text-slate-600">
             檢索：<strong id="activeQueryText" class="text-slate-900 font-semibold"></strong>
           </span>
+          <button id="quickSaveQueryToEbookBorrowBtn" type="button" class="touch-target inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs font-semibold transition-colors">
+            ＋ 電子書借閱
+          </button>
           <button id="quickSaveQueryToEbookBtn" type="button" class="touch-target inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-semibold transition-colors">
             ＋ 登記已購書籍
           </button>
@@ -802,8 +876,8 @@
       <div class="relative w-full sm:max-w-lg bg-white sm:rounded-2xl rounded-t-2xl shadow-2xl border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
         <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 shrink-0">
           <div>
-                <h2 id="ebookModalTitle" class="text-base font-bold text-slate-900">登記已購書籍</h2>
-            <p class="text-xs text-slate-500 mt-0.5">記錄不同平台購買的電子書或實體書，方便統一管理與避免重複購買</p>
+            <h2 id="ebookModalTitle" class="text-base font-bold text-slate-900">登記已購書籍</h2>
+            <p id="ebookModalSubtitle" class="text-xs text-slate-500 mt-0.5">記錄不同平台購買的電子書或實體書，方便統一管理與避免重複購買</p>
           </div>
           <button type="button" data-close-modal="ebookModal" class="touch-target inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-stone-100" aria-label="關閉">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -866,9 +940,21 @@
               <label for="ebookAuthorInput" class="block text-sm font-medium text-slate-700 mb-1">作者</label>
               <input id="ebookAuthorInput" type="text" placeholder="選填" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-indigo-600 focus:outline-none text-sm" />
             </div>
-            <div>
+            <div id="ebookPurchaseDateWrap">
               <label for="ebookPurchaseDateInput" class="block text-sm font-medium text-slate-700 mb-1">購買日期</label>
               <input id="ebookPurchaseDateInput" type="date" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-indigo-600 focus:outline-none text-sm" />
+            </div>
+          </div>
+
+          <!-- Borrow / Return Dates (Only shown in 電子書借閱 mode) -->
+          <div id="ebookBorrowDatesWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ebookBorrowDateInput" class="block text-sm font-medium text-slate-700 mb-1">借閱日期</label>
+              <input id="ebookBorrowDateInput" type="date" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-teal-600 focus:outline-none text-sm" />
+            </div>
+            <div>
+              <label for="ebookReturnDateInput" class="block text-sm font-medium text-slate-700 mb-1">歸還日期</label>
+              <input id="ebookReturnDateInput" type="date" class="w-full h-11 px-3.5 rounded-xl border border-stone-300 focus:border-teal-600 focus:outline-none text-sm" />
             </div>
           </div>
 
@@ -907,7 +993,7 @@
 
           <div class="pt-2 flex justify-end gap-2.5">
             <button type="button" data-close-modal="ebookModal" class="touch-target px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-sm font-medium text-slate-700">取消</button>
-            <button type="submit" class="touch-target px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">儲存電子書</button>
+            <button id="ebookSubmitBtn" type="submit" class="touch-target px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">儲存已購書籍</button>
           </div>
         </form>
       </div>
@@ -1023,7 +1109,16 @@
       const LS_WISHLIST_KEY = 'taipei_lib_wishlist_v1';
       const LS_SYNC_CONFIG_KEY = 'taipei_lib_gas_sync_v1';
       const LS_CUSTOM_PLATFORMS_KEY = 'taipei_lib_custom_platforms_v1';
+      const LS_HOME_TAB_ORDER_KEY = 'taipei_lib_home_tab_order_v1';
+      const DEFAULT_HOME_TAB_ORDER = ['wishlist', 'ebook_borrows', 'recent', 'ebooks'];
+      const HOME_TAB_META = {
+        wishlist: { label: '待看／待買' },
+        ebook_borrows: { label: '電子書借閱' },
+        recent: { label: '最近借閱' },
+        ebooks: { label: '已購書籍' },
+      };
       const DEFAULT_EBOOK_PLATFORMS = ['博客來', 'Readmoo 讀墨', 'Kobo', 'Kindle', 'Google Play 圖書', 'Apple Books', 'Pubu', 'HyRead'];
+      const DEFAULT_EBOOK_BORROW_PLATFORMS = ['HyRead', '台灣雲端書庫', 'UDN 讀書館', '華藝電子書', 'Libby / OverDrive', '北市圖電子書', '新北市圖電子書', '博客來', 'Readmoo 讀墨', 'Kobo'];
       const DEFAULT_PHYSICAL_PLATFORMS = ['博客來', 'MOMO', 'Taaze讀冊', '誠品', '金石堂', '三民書局', '獨立書店'];
       const CUSTOM_PLATFORM_VALUE = '__custom__';
       const HOME_LIMIT = 20;
@@ -1058,17 +1153,25 @@
         googleBooksCache: new Map(),
         activeExtSite: 'books', // 'books' | 'eslite' | 'google'
         lastBooksItems: [],
-        activeHomeTab: 'recent', // 'recent' | 'ebooks' | 'wishlist'
+        activeHomeTab: 'wishlist', // 'wishlist' | 'ebook_borrows' | 'recent' | 'ebooks'
+        homeTabOrder: [...DEFAULT_HOME_TAB_ORDER],
+        homeTabSortMode: false,
+        draggingHomeTab: null,
         ebookPlatformFilter: 'all',
         ebookTypeFilter: 'all',
         ebookStatusFilter: 'all',
         ebookSortBy: 'purchase_desc',
+        ebookBorrowPlatformFilter: 'all',
+        ebookBorrowTypeFilter: 'all',
+        ebookBorrowStatusFilter: 'all',
+        ebookBorrowSortBy: 'borrow_desc',
         editingEbookId: null,
+        editingRecordMode: 'purchase', // 'purchase' | 'borrow'
         editingBookType: 'ebook', // 'ebook' | 'physical'
         editingEbookStatus: 'unread',
         copyOriginEbookSnapshot: null,
         pendingDeleteEbookId: null,
-        customPlatforms: { ebook: [], physical: [] },
+        customPlatforms: { ebook: [], physical: [], borrow: [] },
         wishlistFilter: 'all',
         wishlistSortBy: 'status_asc',
         editingWishlistId: null,
@@ -1123,12 +1226,20 @@
         openScannerBtn: $('openScannerBtn'),
         // Home & subviews
         homeView: $('homeView'),
+        homeTabList: $('homeTabList'),
         homeTabRecentBtn: $('homeTabRecentBtn'),
+        homeTabEbookBorrowsBtn: $('homeTabEbookBorrowsBtn'),
         homeTabEbooksBtn: $('homeTabEbooksBtn'),
         homeTabWishlistBtn: $('homeTabWishlistBtn'),
         homeCountBadge: $('homeCountBadge'),
+        homeEbookBorrowsBadge: $('homeEbookBorrowsBadge'),
         homeEbooksBadge: $('homeEbooksBadge'),
         homeWishlistBadge: $('homeWishlistBadge'),
+        toggleTabSortModeBtn: $('toggleTabSortModeBtn'),
+        homeTabSortBar: $('homeTabSortBar'),
+        homeTabSortItems: $('homeTabSortItems'),
+        resetTabOrderBtn: $('resetTabOrderBtn'),
+        doneTabSortBtn: $('doneTabSortBtn'),
         homeSubHintText: $('homeSubHintText'),
         recentSubView: $('recentSubView'),
         homeEmptyState: $('homeEmptyState'),
@@ -1146,6 +1257,17 @@
         ebooksEmptyState: $('ebooksEmptyState'),
         ebooksEmptyTitle: $('ebooksEmptyTitle'),
         ebooksGrid: $('ebooksGrid'),
+        // E-book Borrowing subview
+        ebookBorrowsSubView: $('ebookBorrowsSubView'),
+        ebookBorrowPlatformFilterBar: $('ebookBorrowPlatformFilterBar'),
+        ebookBorrowTypeFilterSelect: $('ebookBorrowTypeFilterSelect'),
+        ebookBorrowStatusFilterSelect: $('ebookBorrowStatusFilterSelect'),
+        ebookBorrowSortSelect: $('ebookBorrowSortSelect'),
+        openAddEbookBorrowBtn: $('openAddEbookBorrowBtn'),
+        emptyAddEbookBorrowBtn: $('emptyAddEbookBorrowBtn'),
+        ebookBorrowsEmptyState: $('ebookBorrowsEmptyState'),
+        ebookBorrowsEmptyTitle: $('ebookBorrowsEmptyTitle'),
+        ebookBorrowsGrid: $('ebookBorrowsGrid'),
         // Wishlist subview
         wishlistSubView: $('wishlistSubView'),
         wishlistFilterBar: $('wishlistFilterBar'),
@@ -1159,6 +1281,7 @@
         searchResultsView: $('searchResultsView'),
         backToHomeBtn: $('backToHomeBtn'),
         activeQueryText: $('activeQueryText'),
+        quickSaveQueryToEbookBorrowBtn: $('quickSaveQueryToEbookBorrowBtn'),
         quickSaveQueryToEbookBtn: $('quickSaveQueryToEbookBtn'),
         quickSaveQueryToWishlistBtn: $('quickSaveQueryToWishlistBtn'),
         layoutSideBySideBtn: $('layoutSideBySideBtn'),
@@ -1246,6 +1369,7 @@
         // E-book / Physical Book modal
         ebookModal: $('ebookModal'),
         ebookModalTitle: $('ebookModalTitle'),
+        ebookModalSubtitle: $('ebookModalSubtitle'),
         ebookForm: $('ebookForm'),
         ebookFormError: $('ebookFormError'),
         ebookTypeChoiceGroup: $('ebookTypeChoiceGroup'),
@@ -1261,13 +1385,18 @@
         cancelAddPlatformPromptBtn: $('cancelAddPlatformPromptBtn'),
         ebookStatusChoiceGroup: $('ebookStatusChoiceGroup'),
         ebookAuthorInput: $('ebookAuthorInput'),
+        ebookPurchaseDateWrap: $('ebookPurchaseDateWrap'),
         ebookPurchaseDateInput: $('ebookPurchaseDateInput'),
+        ebookBorrowDatesWrap: $('ebookBorrowDatesWrap'),
+        ebookBorrowDateInput: $('ebookBorrowDateInput'),
+        ebookReturnDateInput: $('ebookReturnDateInput'),
         ebookPhysicalPriceTwdInput: $('ebookPhysicalPriceTwdInput'),
         ebookPhysicalPriceFxInput: $('ebookPhysicalPriceFxInput'),
         ebookEbookPriceTwdInput: $('ebookEbookPriceTwdInput'),
         ebookEbookPriceFxInput: $('ebookEbookPriceFxInput'),
         ebookIsbnInput: $('ebookIsbnInput'),
         ebookNoteInput: $('ebookNoteInput'),
+        ebookSubmitBtn: $('ebookSubmitBtn'),
         // Wishlist modal
         wishlistModal: $('wishlistModal'),
         wishlistModalTitle: $('wishlistModalTitle'),
@@ -1693,6 +1822,14 @@
         for (const rec of state.records) state.dedupIndex.add(buildDedupKey(rec));
       }
 
+      function getPurchasedBooks() {
+        return state.ebooks.filter((eb) => eb.recordMode !== 'borrow');
+      }
+
+      function getEbookBorrows() {
+        return state.ebooks.filter((eb) => eb.recordMode === 'borrow');
+      }
+
       function computeLibraryStats() {
         let taipei = 0;
         let newTaipei = 0;
@@ -1702,12 +1839,15 @@
           else if (/新北市立圖書館/.test(rec.library || '')) newTaipei++;
           else other++;
         }
+        const purchasedCount = getPurchasedBooks().length;
+        const ebookBorrowsCount = getEbookBorrows().length;
         return {
           taipei,
           newTaipei,
           other,
           total: state.records.length,
-          ebooks: state.ebooks.length,
+          ebooks: purchasedCount,
+          ebookBorrows: ebookBorrowsCount,
           wishlist: state.wishlist.length,
         };
       }
@@ -1721,12 +1861,13 @@
         dom.mobileEbooksCount.textContent = stats.ebooks.toLocaleString();
         dom.mobileWishlistCount.textContent = stats.wishlist.toLocaleString();
         dom.homeEbooksBadge.textContent = stats.ebooks.toLocaleString();
+        dom.homeEbookBorrowsBadge.textContent = stats.ebookBorrows.toLocaleString();
         dom.homeWishlistBadge.textContent = stats.wishlist.toLocaleString();
         dom.statTaipeiCount.textContent = stats.taipei.toLocaleString();
         dom.statNewTaipeiCount.textContent = stats.newTaipei.toLocaleString();
         dom.statEbooksCount.textContent = stats.ebooks.toLocaleString();
         dom.statWishlistCount.textContent = stats.wishlist.toLocaleString();
-        dom.clearConfirmCount.textContent = (stats.total + stats.ebooks + stats.wishlist).toLocaleString();
+        dom.clearConfirmCount.textContent = (stats.total + state.ebooks.length + stats.wishlist).toLocaleString();
       }
 
       async function addRecordsWithDedup(incomingRecords) {
@@ -1785,6 +1926,7 @@
         const ebookPriceTwd = normalizeText(raw?.ebookPriceTwd ?? raw?.price ?? '');
         return {
           id: raw?.id || generateId('ebk_'),
+          recordMode: raw?.recordMode === 'borrow' ? 'borrow' : 'purchase',
           bookType: raw?.bookType === 'physical' ? 'physical' : 'ebook',
           titleZh: titleZh || (!titleOrig ? primary : ''),
           titleOrig,
@@ -1792,6 +1934,8 @@
           author: normalizeText(raw?.author || ''),
           platform: normalizeText(raw?.platform || ''),
           purchaseDate: formatDateYMD(raw?.purchaseDate) || '',
+          borrowDate: formatDateYMD(raw?.borrowDate) || '',
+          returnDate: formatDateYMD(raw?.returnDate) || '',
           physicalPriceTwd: normalizeText(raw?.physicalPriceTwd || ''),
           physicalPriceFx: normalizeText(raw?.physicalPriceFx || ''),
           ebookPriceTwd,
@@ -1806,7 +1950,7 @@
         };
       }
 
-      /* --- Custom Platform Options Manager (電子書 / 實體書) --- */
+      /* --- Custom Platform Options Manager (電子書 / 實體書 / 電子書借閱) --- */
       function loadCustomPlatforms() {
         try {
           const raw = localStorage.getItem(LS_CUSTOM_PLATFORMS_KEY);
@@ -1815,6 +1959,7 @@
             state.customPlatforms = {
               ebook: Array.isArray(parsed.ebook) ? parsed.ebook.map(normalizeText).filter(Boolean) : [],
               physical: Array.isArray(parsed.physical) ? parsed.physical.map(normalizeText).filter(Boolean) : [],
+              borrow: Array.isArray(parsed.borrow) ? parsed.borrow.map(normalizeText).filter(Boolean) : [],
             };
           }
         } catch {}
@@ -1824,9 +1969,15 @@
         try { localStorage.setItem(LS_CUSTOM_PLATFORMS_KEY, JSON.stringify(state.customPlatforms)); } catch {}
       }
 
-      function getPlatformsForType(bookType) {
-        const base = bookType === 'physical' ? DEFAULT_PHYSICAL_PLATFORMS : DEFAULT_EBOOK_PLATFORMS;
-        const custom = bookType === 'physical' ? state.customPlatforms.physical : state.customPlatforms.ebook;
+      function getPlatformsForType(bookType, recordMode = 'purchase') {
+        const isPhysical = bookType === 'physical';
+        const isBorrow = recordMode === 'borrow' && !isPhysical;
+        const base = isPhysical
+          ? DEFAULT_PHYSICAL_PLATFORMS
+          : (isBorrow ? DEFAULT_EBOOK_BORROW_PLATFORMS : DEFAULT_EBOOK_PLATFORMS);
+        const custom = isPhysical
+          ? (state.customPlatforms.physical || [])
+          : (isBorrow ? [...(state.customPlatforms.borrow || []), ...(state.customPlatforms.ebook || [])] : (state.customPlatforms.ebook || []));
         const merged = [...base];
         for (const c of custom) {
           if (c && !merged.some((m) => normalizeForMatch(m) === normalizeForMatch(c))) {
@@ -1836,16 +1987,17 @@
         return merged;
       }
 
-      function hasPlatformOption(bookType, name) {
+      function hasPlatformOption(bookType, name, recordMode = 'purchase') {
         const n = normalizeForMatch(name);
         if (!n) return true;
-        return getPlatformsForType(bookType).some((p) => normalizeForMatch(p) === n);
+        return getPlatformsForType(bookType, recordMode).some((p) => normalizeForMatch(p) === n);
       }
 
-      function addCustomPlatformOption(bookType, name) {
+      function addCustomPlatformOption(bookType, name, recordMode = 'purchase') {
         const clean = normalizeText(name);
-        if (!clean || hasPlatformOption(bookType, clean)) return;
-        const key = bookType === 'physical' ? 'physical' : 'ebook';
+        if (!clean || hasPlatformOption(bookType, clean, recordMode)) return;
+        const key = bookType === 'physical' ? 'physical' : (recordMode === 'borrow' ? 'borrow' : 'ebook');
+        if (!Array.isArray(state.customPlatforms[key])) state.customPlatforms[key] = [];
         state.customPlatforms[key].push(clean);
         saveCustomPlatforms();
       }
@@ -1863,7 +2015,7 @@
         });
       }
 
-      function findExistingEbook(titleZh, titleOrig, platform, isbn = '', ledgerRefId = '') {
+      function findExistingEbook(titleZh, titleOrig, platform, isbn = '', ledgerRefId = '', recordMode = 'purchase', borrowDate = '') {
         const ref = normalizeText(ledgerRefId);
         if (ref) {
           const byRef = state.ebooks.find((eb) => eb.ledgerRefId && eb.ledgerRefId === ref);
@@ -1873,7 +2025,10 @@
         const zhNorm = normalizeForMatch(titleZh);
         const origNorm = normalizeForMatch(titleOrig);
         const iNorm = normalizeCode(isbn);
+        const bDate = formatDateYMD(borrowDate);
         return state.ebooks.find((eb) => {
+          if ((eb.recordMode || 'purchase') !== recordMode) return false;
+          if (recordMode === 'borrow' && (eb.borrowDate || '') !== bDate) return false;
           if (normalizeForMatch(eb.platform) !== pNorm) return false;
           if (iNorm && isIsbnLike(iNorm) && eb.isbn && normalizeCode(eb.isbn) === iNorm) return true;
           if (zhNorm && normalizeForMatch(eb.titleZh || eb.title) === zhNorm) return true;
@@ -1891,16 +2046,19 @@
           ? null
           : (rawItem.id
             ? state.ebooks.find((e) => e.id === rawItem.id)
-            : findExistingEbook(norm.titleZh, norm.titleOrig, norm.platform, norm.isbn, norm.ledgerRefId));
+            : findExistingEbook(norm.titleZh, norm.titleOrig, norm.platform, norm.isbn, norm.ledgerRefId, norm.recordMode, norm.borrowDate));
 
         if (target) {
+          target.recordMode = norm.recordMode;
           target.bookType = norm.bookType;
           target.titleZh = norm.titleZh;
           target.titleOrig = norm.titleOrig;
           target.title = norm.title;
           target.author = normalizeText(rawItem.author ?? target.author);
           target.platform = norm.platform;
-          target.purchaseDate = norm.purchaseDate || target.purchaseDate || '';
+          target.purchaseDate = norm.recordMode === 'borrow' ? '' : (norm.purchaseDate || target.purchaseDate || '');
+          target.borrowDate = norm.recordMode === 'borrow' ? norm.borrowDate : '';
+          target.returnDate = norm.recordMode === 'borrow' ? norm.returnDate : '';
           target.physicalPriceTwd = normalizeText(rawItem.physicalPriceTwd ?? target.physicalPriceTwd);
           target.physicalPriceFx = normalizeText(rawItem.physicalPriceFx ?? target.physicalPriceFx);
           target.ebookPriceTwd = normalizeText(rawItem.ebookPriceTwd ?? rawItem.price ?? target.ebookPriceTwd);
@@ -1935,7 +2093,7 @@
           const norm = normalizeEbookRecord(raw);
           if ((!norm.titleZh && !norm.titleOrig) || !norm.platform) continue;
           const existing = (raw.id && state.ebooks.find((e) => e.id === raw.id))
-            || findExistingEbook(norm.titleZh, norm.titleOrig, norm.platform, norm.isbn, norm.ledgerRefId);
+            || findExistingEbook(norm.titleZh, norm.titleOrig, norm.platform, norm.isbn, norm.ledgerRefId, norm.recordMode, norm.borrowDate);
           const incomingUpdated = Number(raw.updatedAt || raw.createdAt || 0);
 
           if (!existing) {
@@ -2460,7 +2618,11 @@
       function renderEbookCard(item, { compact = false } = {}) {
         const statusMeta = EBOOK_STATUS_META[item.readStatus] || EBOOK_STATUS_META.unread;
         const platformClass = getPlatformBadgeClass(item.platform);
+        const isBorrow = item.recordMode === 'borrow';
         const isPhysical = item.bookType === 'physical';
+        const modeBadgeHtml = isBorrow
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-200">電子書借閱</span>`
+          : '';
         const typeBadgeHtml = isPhysical
           ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">實體書</span>`
           : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">電子書</span>`;
@@ -2474,6 +2636,7 @@
           <article class="bg-white rounded-2xl border border-stone-200/90 hover:border-indigo-400/60 hover:shadow-sm transition-all p-4 flex flex-col justify-between gap-3">
             <div class="space-y-2">
               <div class="flex flex-wrap items-center gap-1.5">
+                ${modeBadgeHtml}
                 ${typeBadgeHtml}
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${platformClass}">${escapeHtml(item.platform)}</span>
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${statusMeta.pillClass}">${escapeHtml(statusMeta.label)}</span>
@@ -2488,11 +2651,16 @@
                 ${item.author ? `<p class="text-xs text-slate-500 mt-0.5 truncate">作者：${escapeHtml(item.author)}</p>` : ''}
               </div>
 
-              ${item.purchaseDate ? `
+              ${isBorrow ? `
+                <div class="flex flex-wrap gap-2 text-xs">
+                  ${item.borrowDate ? `<span class="bg-teal-50 border border-teal-100 rounded-lg px-2 py-1 text-teal-900 tabular-nums">借閱日期：<strong>${escapeHtml(item.borrowDate)}</strong></span>` : ''}
+                  <span class="bg-stone-50 border border-stone-100 rounded-lg px-2 py-1 ${item.returnDate ? 'text-slate-600' : 'text-amberbook-700'} tabular-nums">歸還日期：<strong>${escapeHtml(item.returnDate || '未歸還')}</strong></span>
+                </div>
+              ` : (item.purchaseDate ? `
                 <div class="flex flex-wrap gap-2 text-xs">
                   <span class="bg-stone-50 border border-stone-100 rounded-lg px-2 py-1 text-slate-600 tabular-nums">購入日期：<strong>${escapeHtml(item.purchaseDate)}</strong></span>
                 </div>
-              ` : ''}
+              ` : '')}
 
               ${pricesHtml}
 
@@ -2645,9 +2813,10 @@
       function renderEbooksView() {
         updateStatsUI();
 
+        const purchasedBooks = getPurchasedBooks();
         const typeFiltered = state.ebookTypeFilter === 'all'
-          ? state.ebooks
-          : state.ebooks.filter((eb) => (eb.bookType || 'ebook') === state.ebookTypeFilter);
+          ? purchasedBooks
+          : purchasedBooks.filter((eb) => (eb.bookType || 'ebook') === state.ebookTypeFilter);
 
         const platformCounts = new Map();
         for (const eb of typeFiltered) {
@@ -2683,7 +2852,7 @@
           dom.ebooksEmptyState.classList.remove('hidden');
           dom.ebooksGrid.classList.add('hidden');
           dom.ebooksGrid.innerHTML = '';
-          dom.ebooksEmptyTitle.textContent = state.ebooks.length === 0
+          dom.ebooksEmptyTitle.textContent = purchasedBooks.length === 0
             ? '尚未登記任何已購書籍'
             : '此篩選條件目前沒有已購書籍';
           return;
@@ -2704,6 +2873,180 @@
           </div>
         `;
         dom.ebooksGrid.innerHTML = headerHtml + `<div class="divide-y divide-stone-100">${sortedList.map((eb) => renderEbookListRow(eb)).join('')}</div>`;
+      }
+
+      function applyEbookBorrowSort(list, sortBy) {
+        const statusOrder = { unread: 0, reading: 1, finished: 2 };
+        return [...list].sort((a, b) => {
+          if (sortBy === 'borrow_asc') {
+            const da = a.borrowDate || '9999/99/99';
+            const db = b.borrowDate || '9999/99/99';
+            if (da !== db) return da.localeCompare(db);
+          } else if (sortBy === 'return_asc') {
+            const da = a.returnDate || '9999/99/99';
+            const db = b.returnDate || '9999/99/99';
+            if (da !== db) return da.localeCompare(db);
+          } else if (sortBy === 'platform_asc') {
+            const cmp = (a.platform || '').localeCompare(b.platform || '', 'zh-Hant');
+            if (cmp !== 0) return cmp;
+            return getEbookPrimaryTitle(a).localeCompare(getEbookPrimaryTitle(b), 'zh-Hant');
+          } else if (sortBy === 'title_asc') {
+            const cmp = getEbookPrimaryTitle(a).localeCompare(getEbookPrimaryTitle(b), 'zh-Hant');
+            if (cmp !== 0) return cmp;
+          } else if (sortBy === 'status_asc') {
+            const sa = statusOrder[a.readStatus] ?? 9;
+            const sb = statusOrder[b.readStatus] ?? 9;
+            if (sa !== sb) return sa - sb;
+          }
+          // Default: borrowDate descending
+          const da = a.borrowDate || '0000/00/00';
+          const db = b.borrowDate || '0000/00/00';
+          if (da !== db) return db.localeCompare(da);
+          return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+        });
+      }
+
+      function renderEbookBorrowListRow(item) {
+        const platformClass = getPlatformBadgeClass(item.platform);
+        const isPhysical = item.bookType === 'physical';
+        const typeBadgeHtml = isPhysical
+          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">實體</span>`
+          : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200 shrink-0">電子</span>`;
+        const isConfirmingDel = state.pendingDeleteEbookId === item.id;
+        const zhTitle = item.titleZh || (!item.titleOrig ? item.title : '');
+        const origTitle = item.titleOrig || '';
+        const primaryTitle = zhTitle || origTitle || item.title || '';
+        const pricesHtml = renderFourPriceChips(item);
+        const isUnreturned = !item.returnDate;
+
+        return `
+          <div class="px-3.5 sm:px-4 py-3 hover:bg-stone-50/80 transition-colors grid grid-cols-1 md:grid-cols-[minmax(160px,1.9fr)_136px_92px_94px_94px_minmax(75px,0.85fr)_minmax(125px,1.2fr)_132px] gap-y-1.5 md:gap-2.5 items-center">
+            <!-- 1. 書名（中文 / 原文） -->
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-slate-900 truncate" title="${escapeHtml(primaryTitle)}">${escapeHtml(primaryTitle)}</div>
+              ${(zhTitle && origTitle) ? `<div class="text-[11px] text-slate-500 truncate mt-0.5" title="${escapeHtml(origTitle)}">原文：${escapeHtml(origTitle)}</div>` : ''}
+            </div>
+
+            <!-- 2. 類型 / 借閱平台 -->
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="md:hidden text-xs text-slate-400 shrink-0">平台：</span>
+              ${typeBadgeHtml}
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${platformClass}">${escapeHtml(item.platform)}</span>
+            </div>
+
+            <!-- 3. 閱讀進度 -->
+            <div class="flex items-center gap-1.5 md:block">
+              <span class="md:hidden text-xs text-slate-400 shrink-0">進度：</span>
+              <select data-ebook-quick-status="${escapeHtml(item.id)}" aria-label="變更閱讀進度" class="h-8 pl-2 pr-5 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none">
+                <option value="unread" ${item.readStatus === 'unread' ? 'selected' : ''}>未讀</option>
+                <option value="reading" ${item.readStatus === 'reading' ? 'selected' : ''}>閱讀中</option>
+                <option value="finished" ${item.readStatus === 'finished' ? 'selected' : ''}>已讀完</option>
+              </select>
+            </div>
+
+            <!-- 4. 借閱日期 -->
+            <div class="text-xs tabular-nums text-slate-700 flex items-center gap-1.5 md:block">
+              <span class="md:hidden text-slate-400 shrink-0">借閱：</span>
+              <span class="font-medium">${escapeHtml(item.borrowDate || '—')}</span>
+            </div>
+
+            <!-- 5. 歸還日期 -->
+            <div class="text-xs tabular-nums flex items-center gap-1.5 md:block ${isUnreturned ? 'text-amberbook-700 font-semibold' : 'text-slate-600'}">
+              <span class="md:hidden text-slate-400 font-normal shrink-0">歸還：</span>
+              <span>${escapeHtml(item.returnDate || '未歸還')}</span>
+            </div>
+
+            <!-- 6. 作者 -->
+            <div class="text-xs text-slate-600 truncate flex items-center gap-1.5 md:block" title="${escapeHtml(item.author || '—')}">
+              <span class="md:hidden text-slate-400 shrink-0">作者：</span>
+              <span class="truncate">${escapeHtml(item.author || '—')}</span>
+            </div>
+
+            <!-- 7. 售價 / 備註 -->
+            <div class="min-w-0 space-y-1">
+              ${pricesHtml || (!item.note ? '<span class="hidden md:inline text-xs text-slate-300">—</span>' : '')}
+              ${item.note ? `<div class="text-[11px] text-teal-900 bg-teal-50/70 border border-teal-100 rounded-lg px-2 py-0.5 truncate" title="${escapeHtml(item.note)}">備註：${escapeHtml(item.note)}</div>` : ''}
+            </div>
+
+            <!-- 8. 操作：複製 / 編輯 / 刪除 -->
+            <div class="pt-1 md:pt-0 flex items-center md:justify-end gap-1 text-xs">
+              ${isConfirmingDel ? `
+                <button type="button" data-ebook-del-confirm="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">確認</button>
+                <button type="button" data-ebook-del-cancel class="px-2 py-1.5 rounded-lg bg-stone-100 text-slate-600 text-xs">取消</button>
+              ` : `
+                <button type="button" data-ebook-copy="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-teal-700 hover:bg-teal-50 font-medium transition-colors">複製</button>
+                <button type="button" data-ebook-edit="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-600 hover:bg-stone-100 font-medium transition-colors">編輯</button>
+                <button type="button" data-ebook-del-ask="${escapeHtml(item.id)}" class="px-2 py-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">刪除</button>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderEbookBorrowsView() {
+        updateStatsUI();
+
+        const borrowedBooks = getEbookBorrows();
+        const typeFiltered = state.ebookBorrowTypeFilter === 'all'
+          ? borrowedBooks
+          : borrowedBooks.filter((eb) => (eb.bookType || 'ebook') === state.ebookBorrowTypeFilter);
+
+        const platformCounts = new Map();
+        for (const eb of typeFiltered) {
+          const p = eb.platform || '未分類';
+          platformCounts.set(p, (platformCounts.get(p) || 0) + 1);
+        }
+
+        if (state.ebookBorrowPlatformFilter !== 'all' && !platformCounts.has(state.ebookBorrowPlatformFilter)) {
+          state.ebookBorrowPlatformFilter = 'all';
+        }
+
+        const pillButtons = [
+          `<button type="button" data-ebook-borrow-platform-filter="all" class="touch-target px-3 py-2 rounded-xl text-xs transition-colors ${state.ebookBorrowPlatformFilter === 'all' ? 'font-semibold bg-slate-900 text-white' : 'font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50'}">全部平台 (${typeFiltered.length})</button>`
+        ];
+        for (const [platform, count] of platformCounts.entries()) {
+          const active = state.ebookBorrowPlatformFilter === platform;
+          pillButtons.push(
+            `<button type="button" data-ebook-borrow-platform-filter="${escapeHtml(platform)}" class="touch-target px-3 py-2 rounded-xl text-xs transition-colors ${active ? 'font-semibold bg-teal-600 text-white' : 'font-medium bg-white border border-stone-200 text-slate-600 hover:bg-stone-50'}">${escapeHtml(platform)} (${count})</button>`
+          );
+        }
+        dom.ebookBorrowPlatformFilterBar.innerHTML = pillButtons.join('');
+        dom.ebookBorrowTypeFilterSelect.value = state.ebookBorrowTypeFilter;
+        dom.ebookBorrowStatusFilterSelect.value = state.ebookBorrowStatusFilter;
+        dom.ebookBorrowSortSelect.value = state.ebookBorrowSortBy;
+
+        const filtered = typeFiltered.filter((eb) => {
+          if (state.ebookBorrowPlatformFilter !== 'all' && eb.platform !== state.ebookBorrowPlatformFilter) return false;
+          if (state.ebookBorrowStatusFilter !== 'all' && eb.readStatus !== state.ebookBorrowStatusFilter) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          dom.ebookBorrowsEmptyState.classList.remove('hidden');
+          dom.ebookBorrowsGrid.classList.add('hidden');
+          dom.ebookBorrowsGrid.innerHTML = '';
+          dom.ebookBorrowsEmptyTitle.textContent = borrowedBooks.length === 0
+            ? '尚未登記任何電子書借閱'
+            : '此篩選條件目前沒有電子書借閱紀錄';
+          return;
+        }
+
+        dom.ebookBorrowsEmptyState.classList.add('hidden');
+        dom.ebookBorrowsGrid.classList.remove('hidden');
+        const sortedList = applyEbookBorrowSort(filtered, state.ebookBorrowSortBy);
+        const headerHtml = `
+          <div class="hidden md:grid md:grid-cols-[minmax(160px,1.9fr)_136px_92px_94px_94px_minmax(75px,0.85fr)_minmax(125px,1.2fr)_132px] gap-2.5 items-center px-4 py-2.5 bg-stone-50 border-b border-stone-200 text-xs font-semibold text-slate-500">
+            <div>書名（中文／原文）</div>
+            <div>類型 / 借閱平台</div>
+            <div>閱讀進度</div>
+            <div>借閱日期</div>
+            <div>歸還日期</div>
+            <div>作者</div>
+            <div>售價 / 備註</div>
+            <div class="text-right">操作</div>
+          </div>
+        `;
+        dom.ebookBorrowsGrid.innerHTML = headerHtml + `<div class="divide-y divide-stone-100">${sortedList.map((eb) => renderEbookBorrowListRow(eb)).join('')}</div>`;
       }
 
       function renderWishlistCard(item, { compact = false } = {}) {
@@ -3023,33 +3366,121 @@
         dom.homeBooksGrid.innerHTML = headerHtml + rowsHtml;
       }
 
+      function loadHomeTabOrder() {
+        try {
+          const raw = localStorage.getItem(LS_HOME_TAB_ORDER_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              const valid = parsed.filter((k) => DEFAULT_HOME_TAB_ORDER.includes(k));
+              const missing = DEFAULT_HOME_TAB_ORDER.filter((k) => !valid.includes(k));
+              state.homeTabOrder = [...valid, ...missing];
+              return;
+            }
+          }
+        } catch {}
+        state.homeTabOrder = [...DEFAULT_HOME_TAB_ORDER];
+      }
+
+      function saveHomeTabOrder() {
+        try { localStorage.setItem(LS_HOME_TAB_ORDER_KEY, JSON.stringify(state.homeTabOrder)); } catch {}
+      }
+
+      function applyHomeTabOrderToDom() {
+        const btnMap = {
+          wishlist: dom.homeTabWishlistBtn,
+          ebook_borrows: dom.homeTabEbookBorrowsBtn,
+          recent: dom.homeTabRecentBtn,
+          ebooks: dom.homeTabEbooksBtn,
+        };
+        for (const tabKey of state.homeTabOrder) {
+          const btn = btnMap[tabKey];
+          if (btn) dom.homeTabList.appendChild(btn);
+        }
+        if (state.homeTabSortMode) renderHomeTabSortBar();
+      }
+
+      function renderHomeTabSortBar() {
+        dom.homeTabSortBar.classList.toggle('hidden', !state.homeTabSortMode);
+        dom.toggleTabSortModeBtn.className = state.homeTabSortMode
+          ? 'touch-target inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold transition-colors'
+          : 'touch-target inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 text-slate-600 hover:text-slate-900 text-xs font-medium transition-colors';
+        if (!state.homeTabSortMode) return;
+
+        dom.homeTabSortItems.innerHTML = state.homeTabOrder.map((tabKey, idx) => {
+          const label = HOME_TAB_META[tabKey]?.label || tabKey;
+          const isFirst = idx === 0;
+          const isLast = idx === state.homeTabOrder.length - 1;
+          return `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-semibold text-slate-800">
+              <span class="text-[10px] text-slate-400 font-mono">${idx + 1}.</span>
+              <span>${escapeHtml(label)}</span>
+              <button type="button" data-move-tab-left="${escapeHtml(tabKey)}" ${isFirst ? 'disabled' : ''} aria-label="將${escapeHtml(label)}往左移" class="w-6 h-6 inline-flex items-center justify-center rounded-lg border border-stone-200 bg-white hover:bg-stone-100 disabled:opacity-30 disabled:cursor-not-allowed text-slate-700">←</button>
+              <button type="button" data-move-tab-right="${escapeHtml(tabKey)}" ${isLast ? 'disabled' : ''} aria-label="將${escapeHtml(label)}往右移" class="w-6 h-6 inline-flex items-center justify-center rounded-lg border border-stone-200 bg-white hover:bg-stone-100 disabled:opacity-30 disabled:cursor-not-allowed text-slate-700">→</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function moveHomeTab(tabKey, delta) {
+        const idx = state.homeTabOrder.indexOf(tabKey);
+        if (idx === -1) return;
+        const targetIdx = idx + delta;
+        if (targetIdx < 0 || targetIdx >= state.homeTabOrder.length) return;
+        const next = [...state.homeTabOrder];
+        [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+        state.homeTabOrder = next;
+        saveHomeTabOrder();
+        applyHomeTabOrderToDom();
+      }
+
+      function reorderHomeTabByDrag(sourceTab, targetTab) {
+        if (!sourceTab || !targetTab || sourceTab === targetTab) return;
+        const fromIdx = state.homeTabOrder.indexOf(sourceTab);
+        const toIdx = state.homeTabOrder.indexOf(targetTab);
+        if (fromIdx === -1 || toIdx === -1) return;
+        const next = [...state.homeTabOrder];
+        const [moved] = next.splice(fromIdx, 1);
+        next.splice(toIdx, 0, moved);
+        state.homeTabOrder = next;
+        saveHomeTabOrder();
+        applyHomeTabOrderToDom();
+        showToast('已更新分頁排序', 'success', 2000);
+      }
+
       function switchHomeTab(tab) {
-        if (tab !== 'recent' && tab !== 'ebooks' && tab !== 'wishlist') tab = 'recent';
+        if (!DEFAULT_HOME_TAB_ORDER.includes(tab)) tab = state.homeTabOrder[0] || 'wishlist';
         state.activeHomeTab = tab;
 
-        const activeCls = 'touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-white text-slate-900 text-xs sm:text-sm font-bold shadow-sm transition-all';
-        const idleCls = 'touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all';
+        const activeCls = 'touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-white text-slate-900 text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer';
+        const idleCls = 'touch-target shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all cursor-pointer';
 
+        dom.homeTabWishlistBtn.className = tab === 'wishlist' ? activeCls : idleCls;
+        dom.homeTabEbookBorrowsBtn.className = tab === 'ebook_borrows' ? activeCls : idleCls;
         dom.homeTabRecentBtn.className = tab === 'recent' ? activeCls : idleCls;
         dom.homeTabEbooksBtn.className = tab === 'ebooks' ? activeCls : idleCls;
-        dom.homeTabWishlistBtn.className = tab === 'wishlist' ? activeCls : idleCls;
 
+        dom.homeTabWishlistBtn.setAttribute('aria-selected', String(tab === 'wishlist'));
+        dom.homeTabEbookBorrowsBtn.setAttribute('aria-selected', String(tab === 'ebook_borrows'));
         dom.homeTabRecentBtn.setAttribute('aria-selected', String(tab === 'recent'));
         dom.homeTabEbooksBtn.setAttribute('aria-selected', String(tab === 'ebooks'));
-        dom.homeTabWishlistBtn.setAttribute('aria-selected', String(tab === 'wishlist'));
 
+        dom.wishlistSubView.classList.toggle('hidden', tab !== 'wishlist');
+        dom.ebookBorrowsSubView.classList.toggle('hidden', tab !== 'ebook_borrows');
         dom.recentSubView.classList.toggle('hidden', tab !== 'recent');
         dom.ebooksSubView.classList.toggle('hidden', tab !== 'ebooks');
-        dom.wishlistSubView.classList.toggle('hidden', tab !== 'wishlist');
 
         if (tab === 'recent') {
           dom.homeSubHintText.textContent = '依借閱日期由近而遠排列（最近 20 筆）';
           renderRecentSubView();
+        } else if (tab === 'ebook_borrows') {
+          dom.homeSubHintText.textContent = '跨平台電子書借閱紀錄 · 記錄借閱與歸還日期，搜尋時自動比對';
+          renderEbookBorrowsView();
         } else if (tab === 'ebooks') {
-          dom.homeSubHintText.textContent = '跨平台電子書庫 · 支援依平台與閱讀進度篩選，搜尋時自動比對';
+          dom.homeSubHintText.textContent = '跨平台已購書籍（電子書／實體書）· 支援依類型、平台與閱讀進度篩選';
           renderEbooksView();
         } else {
-          dom.homeSubHintText.textContent = '支援一鍵查雙北館藏與博客來，借過或已買電子書會自動提示';
+          dom.homeSubHintText.textContent = '支援一鍵查雙北館藏與博客來，借過或已購會自動提示';
           renderWishlistView();
         }
       }
@@ -3137,12 +3568,24 @@
 
         const badges = [];
         if (ebookCount > 0) {
-          const platforms = [...new Set(state.searchEbookMatches.map((e) => e.platform))].join('、');
-          badges.push(`
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
-              ✓ 已購書籍（${escapeHtml(platforms)}）
-            </span>
-          `);
+          const purchasedMatches = state.searchEbookMatches.filter((e) => e.recordMode !== 'borrow');
+          const borrowedMatches = state.searchEbookMatches.filter((e) => e.recordMode === 'borrow');
+          if (purchasedMatches.length > 0) {
+            const platforms = [...new Set(purchasedMatches.map((e) => e.platform))].join('、');
+            badges.push(`
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                ✓ 已購書籍（${escapeHtml(platforms)}）
+              </span>
+            `);
+          }
+          if (borrowedMatches.length > 0) {
+            const platforms = [...new Set(borrowedMatches.map((e) => e.platform))].join('、');
+            badges.push(`
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-200">
+                ✓ 電子書借閱（${escapeHtml(platforms)}）
+              </span>
+            `);
+          }
         }
         if (wishCount > 0) {
           badges.push(`
@@ -3697,7 +4140,7 @@
 
         let allExtracted = [];
         for (const sheetName of workbook.SheetNames) {
-          if (/^(統計摘要|待看待買清單|電子書清單|已購書籍清單)$/.test(sheetName.trim())) continue;
+          if (/^(統計摘要|待看待買清單|電子書清單|已購書籍清單|電子書借閱清單)$/.test(sheetName.trim())) continue;
           const sheet = workbook.Sheets[sheetName];
           const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
           allExtracted = allExtracted.concat(extractRecordsFromMatrix(matrix, filename, systemHint));
@@ -3811,7 +4254,7 @@
 
         // Sheet 2: 已購書籍清單（電子書 / 實體書）
         const h2 = ['序號', '書籍類型', '購買平台', '書名（中文）', '書名（原文）', '作者', '閱讀進度', '購買日期', '實體書-售價（台幣）', '實體書-售價（外幣）', '電子書-售價（台幣）', '電子書-售價（外幣）', 'ISBN', '備註', '來源'];
-        const r2 = sortEbooks([...state.ebooks]).map((eb, i) => [
+        const r2 = sortEbooks([...getPurchasedBooks()]).map((eb, i) => [
           i + 1, eb.bookType === 'physical' ? '實體書' : '電子書', eb.platform || '', eb.titleZh || (!eb.titleOrig ? eb.title : ''), eb.titleOrig || '', eb.author || '',
           EBOOK_STATUS_META[eb.readStatus]?.label || '未讀',
           eb.purchaseDate || '',
@@ -3820,6 +4263,18 @@
         ]);
         const ws2 = XLSX.utils.aoa_to_sheet([h2, ...r2]);
         ws2['!cols'] = autoFitSheetCols(h2, r2, 3);
+
+        // Sheet 2.5: 電子書借閱清單
+        const h2b = ['序號', '書籍類型', '借閱平台', '書名（中文）', '書名（原文）', '作者', '閱讀進度', '借閱日期', '歸還日期', '實體書-售價（台幣）', '實體書-售價（外幣）', '電子書-售價（台幣）', '電子書-售價（外幣）', 'ISBN', '備註'];
+        const r2b = applyEbookBorrowSort(getEbookBorrows(), 'borrow_desc').map((eb, i) => [
+          i + 1, eb.bookType === 'physical' ? '實體書' : '電子書', eb.platform || '', eb.titleZh || (!eb.titleOrig ? eb.title : ''), eb.titleOrig || '', eb.author || '',
+          EBOOK_STATUS_META[eb.readStatus]?.label || '未讀',
+          eb.borrowDate || '', eb.returnDate || '未歸還',
+          eb.physicalPriceTwd || '', eb.physicalPriceFx || '', eb.ebookPriceTwd || eb.price || '', eb.ebookPriceFx || '',
+          eb.isbn || '', eb.note || '',
+        ]);
+        const ws2b = XLSX.utils.aoa_to_sheet([h2b, ...r2b]);
+        ws2b['!cols'] = autoFitSheetCols(h2b, r2b, 3);
 
         // Sheet 3: 待看待買清單
         const h3 = ['序號', '狀態', '書名', '作者', '實體書-售價（台幣）', '實體書-售價（外幣）', '電子書-售價（台幣）', '電子書-售價（外幣）', '備註', '是否曾借閱', '已購電子書平台', '加入日期', '博客來連結'];
@@ -3864,7 +4319,8 @@
 
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws1, '雙北借閱總表');
-        XLSX.utils.book_append_sheet(wb, ws2, '電子書清單');
+        XLSX.utils.book_append_sheet(wb, ws2, '已購書籍清單');
+        XLSX.utils.book_append_sheet(wb, ws2b, '電子書借閱清單');
         XLSX.utils.book_append_sheet(wb, ws3, '待看待買清單');
         XLSX.utils.book_append_sheet(wb, ws4, '統計摘要');
 
@@ -4511,9 +4967,10 @@
       }
 
       function populatePlatformSelect(bookType, selectedPlatform = '') {
-        const platforms = getPlatformsForType(bookType);
+        const platforms = getPlatformsForType(bookType, state.editingRecordMode);
+        const placeholder = state.editingRecordMode === 'borrow' ? '— 請選擇借閱平台 —' : '— 請選擇購書平台 —';
         const optionsHtml = [
-          `<option value="">— 請選擇購書平台 —</option>`,
+          `<option value="">${placeholder}</option>`,
           ...platforms.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`),
           `<option value="${CUSTOM_PLATFORM_VALUE}">＋ 手動輸入其他平台…</option>`,
         ];
@@ -4548,33 +5005,40 @@
 
       function setEbookTypeChoice(type, preferredPlatform = '') {
         state.editingBookType = type === 'physical' ? 'physical' : 'ebook';
+        const isBorrow = state.editingRecordMode === 'borrow';
         dom.ebookTypeChoiceGroup.querySelectorAll('[data-ebook-type-choice]').forEach((btn) => {
           const val = btn.getAttribute('data-ebook-type-choice');
           const active = val === state.editingBookType;
           if (active && val === 'physical') {
             btn.className = 'touch-target px-3 py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold transition-all';
           } else if (active) {
-            btn.className = 'touch-target px-3 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-semibold transition-all';
+            btn.className = isBorrow
+              ? 'touch-target px-3 py-2 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-xs sm:text-sm font-semibold transition-all'
+              : 'touch-target px-3 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-semibold transition-all';
           } else {
             btn.className = 'touch-target px-3 py-2 rounded-xl border border-stone-200 bg-white text-slate-600 hover:bg-stone-50 text-xs sm:text-sm font-medium transition-all';
           }
         });
+        const prefix = isBorrow ? '借閱平台' : '購書平台';
         dom.ebookPlatformLabel.innerHTML = state.editingBookType === 'physical'
-          ? '購書平台（實體書） <span class="text-rose-500">*</span>'
-          : '購書平台（電子書） <span class="text-rose-500">*</span>';
+          ? `${prefix}（實體書） <span class="text-rose-500">*</span>`
+          : `${prefix}（電子書） <span class="text-rose-500">*</span>`;
         populatePlatformSelect(state.editingBookType, preferredPlatform);
         dom.ebookNewPlatformConfirmBox.classList.add('hidden');
       }
 
       function buildEbookFormSnapshot() {
         return JSON.stringify({
+          recordMode: state.editingRecordMode,
           bookType: state.editingBookType,
           titleZh: normalizeText(dom.ebookTitleZhInput.value),
           titleOrig: normalizeText(dom.ebookTitleOrigInput.value),
           platform: getSelectedPlatformValue(),
           readStatus: state.editingEbookStatus,
           author: normalizeText(dom.ebookAuthorInput.value),
-          purchaseDate: formatDateYMD(dom.ebookPurchaseDateInput.value),
+          purchaseDate: state.editingRecordMode === 'borrow' ? '' : formatDateYMD(dom.ebookPurchaseDateInput.value),
+          borrowDate: state.editingRecordMode === 'borrow' ? formatDateYMD(dom.ebookBorrowDateInput.value) : '',
+          returnDate: state.editingRecordMode === 'borrow' ? formatDateYMD(dom.ebookReturnDateInput.value) : '',
           physicalPriceTwd: normalizeText(dom.ebookPhysicalPriceTwdInput.value),
           physicalPriceFx: normalizeText(dom.ebookPhysicalPriceFxInput.value),
           ebookPriceTwd: normalizeText(dom.ebookEbookPriceTwdInput.value),
@@ -4608,9 +5072,22 @@
 
         state.editingEbookId = (!isCopyMode && source) ? source.id : null;
         state.copyOriginEbookSnapshot = null;
-        dom.ebookModalTitle.textContent = isCopyMode
-          ? '複製已購書籍（請修改後儲存）'
-          : (source ? '編輯已購書籍' : '登記已購書籍');
+        state.editingRecordMode = (prefill.recordMode || source?.recordMode) === 'borrow' ? 'borrow' : 'purchase';
+        const isBorrow = state.editingRecordMode === 'borrow';
+
+        dom.ebookModalTitle.textContent = isBorrow
+          ? (isCopyMode ? '複製電子書借閱（請修改後儲存）' : (source ? '編輯電子書借閱' : '登記電子書借閱'))
+          : (isCopyMode ? '複製已購書籍（請修改後儲存）' : (source ? '編輯已購書籍' : '登記已購書籍'));
+        dom.ebookModalSubtitle.textContent = isBorrow
+          ? '記錄跨平台借閱的電子書與借閱／歸還日期，搜尋時自動比對'
+          : '記錄不同平台購買的電子書或實體書，方便統一管理與避免重複購買';
+        dom.ebookSubmitBtn.textContent = isBorrow ? '儲存借閱紀錄' : '儲存已購書籍';
+        dom.ebookSubmitBtn.className = isBorrow
+          ? 'touch-target px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm'
+          : 'touch-target px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm';
+
+        dom.ebookPurchaseDateWrap.classList.toggle('hidden', isBorrow);
+        dom.ebookBorrowDatesWrap.classList.toggle('hidden', !isBorrow);
 
         const initialBookType = prefill.bookType || source?.bookType || 'ebook';
         const initialPlatform = prefill.platform ?? source?.platform ?? '';
@@ -4619,9 +5096,21 @@
         dom.ebookTitleZhInput.value = prefill.titleZh ?? prefill.title ?? source?.titleZh ?? (!source?.titleOrig ? (source?.title ?? '') : '');
         dom.ebookTitleOrigInput.value = prefill.titleOrig ?? source?.titleOrig ?? '';
         dom.ebookAuthorInput.value = prefill.author ?? source?.author ?? '';
-        dom.ebookPurchaseDateInput.value = prefill.purchaseDate
-          ? ymdToInputDate(formatDateYMD(prefill.purchaseDate))
-          : (source?.purchaseDate ? ymdToInputDate(source.purchaseDate) : (isCopyMode ? '' : new Date().toISOString().slice(0, 10)));
+        if (isBorrow) {
+          dom.ebookPurchaseDateInput.value = '';
+          dom.ebookBorrowDateInput.value = prefill.borrowDate
+            ? ymdToInputDate(formatDateYMD(prefill.borrowDate))
+            : (source?.borrowDate ? ymdToInputDate(source.borrowDate) : (isCopyMode ? '' : new Date().toISOString().slice(0, 10)));
+          dom.ebookReturnDateInput.value = prefill.returnDate
+            ? ymdToInputDate(formatDateYMD(prefill.returnDate))
+            : (source?.returnDate ? ymdToInputDate(source.returnDate) : '');
+        } else {
+          dom.ebookPurchaseDateInput.value = prefill.purchaseDate
+            ? ymdToInputDate(formatDateYMD(prefill.purchaseDate))
+            : (source?.purchaseDate ? ymdToInputDate(source.purchaseDate) : (isCopyMode ? '' : new Date().toISOString().slice(0, 10)));
+          dom.ebookBorrowDateInput.value = '';
+          dom.ebookReturnDateInput.value = '';
+        }
         dom.ebookPhysicalPriceTwdInput.value = prefill.physicalPriceTwd ?? prefill.physicalPrice ?? source?.physicalPriceTwd ?? '';
         dom.ebookPhysicalPriceFxInput.value = prefill.physicalPriceFx ?? source?.physicalPriceFx ?? '';
         dom.ebookEbookPriceTwdInput.value = prefill.ebookPriceTwd ?? prefill.ebookPrice ?? prefill.price ?? source?.ebookPriceTwd ?? source?.price ?? '';
@@ -4647,14 +5136,18 @@
         const titleOrig = normalizeText(dom.ebookTitleOrigInput.value);
         const platform = getSelectedPlatformValue();
         const isCopySave = Boolean(state.copyOriginEbookSnapshot);
+        const isBorrow = state.editingRecordMode === 'borrow';
         const saved = await upsertEbookItem({
           id: state.editingEbookId,
+          recordMode: state.editingRecordMode,
           bookType: state.editingBookType,
           titleZh,
           titleOrig,
           platform,
           author: dom.ebookAuthorInput.value,
-          purchaseDate: dom.ebookPurchaseDateInput.value,
+          purchaseDate: isBorrow ? '' : dom.ebookPurchaseDateInput.value,
+          borrowDate: isBorrow ? dom.ebookBorrowDateInput.value : '',
+          returnDate: isBorrow ? dom.ebookReturnDateInput.value : '',
           physicalPriceTwd: dom.ebookPhysicalPriceTwdInput.value,
           physicalPriceFx: dom.ebookPhysicalPriceFxInput.value,
           ebookPriceTwd: dom.ebookEbookPriceTwdInput.value,
@@ -4665,7 +5158,9 @@
         }, { forceNew: isCopySave });
 
         if (saved) {
-          const typeLabel = saved.bookType === 'physical' ? '實體書' : '電子書';
+          const typeLabel = saved.recordMode === 'borrow'
+            ? '電子書借閱'
+            : (saved.bookType === 'physical' ? '實體書' : '電子書');
           closeModal('ebookModal');
           showToast(`已儲存${typeLabel}：《${getEbookPrimaryTitle(saved)}》（${saved.platform}）`, 'success');
           if (state.activeQuery) {
@@ -4675,6 +5170,8 @@
             if (cached && state.activeExtSite === 'books') renderBooksComResults(cached, state.activeQuery, 'books');
           } else if (state.activeHomeTab === 'ebooks') {
             renderEbooksView();
+          } else if (state.activeHomeTab === 'ebook_borrows') {
+            renderEbookBorrowsView();
           } else if (state.activeHomeTab === 'wishlist') {
             renderWishlistView();
           }
@@ -4752,15 +5249,104 @@
        * =================================================================== */
       function bindEvents() {
         dom.brandHomeBtn.addEventListener('click', () => {
-          state.activeHomeTab = 'recent';
+          state.activeHomeTab = state.homeTabOrder[0] || 'wishlist';
           executeDualTrackSearch('');
         });
         dom.backToHomeBtn.addEventListener('click', () => executeDualTrackSearch(''));
 
-        // Home Tabs (Recent 30 | E-books | Wishlist)
+        // Home Tabs (Wishlist | E-book Borrows | Recent 20 | Purchased Books) + Manual Reordering
+        dom.homeTabWishlistBtn.addEventListener('click', () => switchHomeTab('wishlist'));
+        dom.homeTabEbookBorrowsBtn.addEventListener('click', () => switchHomeTab('ebook_borrows'));
         dom.homeTabRecentBtn.addEventListener('click', () => switchHomeTab('recent'));
         dom.homeTabEbooksBtn.addEventListener('click', () => switchHomeTab('ebooks'));
-        dom.homeTabWishlistBtn.addEventListener('click', () => switchHomeTab('wishlist'));
+
+        // Desktop Drag & Drop reordering directly on home tabs
+        dom.homeTabList.querySelectorAll('[data-home-tab]').forEach((tabBtn) => {
+          tabBtn.addEventListener('dragstart', (e) => {
+            const key = tabBtn.getAttribute('data-home-tab');
+            state.draggingHomeTab = key;
+            tabBtn.classList.add('opacity-50');
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', key);
+            }
+          });
+          tabBtn.addEventListener('dragend', () => {
+            state.draggingHomeTab = null;
+            dom.homeTabList.querySelectorAll('[data-home-tab]').forEach((el) => {
+              el.classList.remove('opacity-50', 'ring-2', 'ring-pine-600');
+            });
+          });
+          tabBtn.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            const targetKey = tabBtn.getAttribute('data-home-tab');
+            if (state.draggingHomeTab && state.draggingHomeTab !== targetKey) {
+              tabBtn.classList.add('ring-2', 'ring-pine-600');
+            }
+          });
+          tabBtn.addEventListener('dragleave', () => {
+            tabBtn.classList.remove('ring-2', 'ring-pine-600');
+          });
+          tabBtn.addEventListener('drop', (e) => {
+            e.preventDefault();
+            tabBtn.classList.remove('ring-2', 'ring-pine-600');
+            const sourceKey = state.draggingHomeTab || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+            const targetKey = tabBtn.getAttribute('data-home-tab');
+            if (sourceKey && targetKey && sourceKey !== targetKey) {
+              reorderHomeTabByDrag(sourceKey, targetKey);
+            }
+          });
+        });
+
+        // Inline Sort Bar (mobile & desktop friendly ← / → buttons)
+        dom.toggleTabSortModeBtn.addEventListener('click', () => {
+          state.homeTabSortMode = !state.homeTabSortMode;
+          renderHomeTabSortBar();
+        });
+        dom.doneTabSortBtn.addEventListener('click', () => {
+          state.homeTabSortMode = false;
+          renderHomeTabSortBar();
+        });
+        dom.resetTabOrderBtn.addEventListener('click', () => {
+          state.homeTabOrder = [...DEFAULT_HOME_TAB_ORDER];
+          saveHomeTabOrder();
+          applyHomeTabOrderToDom();
+          showToast('已恢復預設分頁排序', 'info', 2000);
+        });
+        dom.homeTabSortItems.addEventListener('click', (e) => {
+          const leftBtn = e.target.closest('[data-move-tab-left]');
+          if (leftBtn) { moveHomeTab(leftBtn.getAttribute('data-move-tab-left'), -1); return; }
+          const rightBtn = e.target.closest('[data-move-tab-right]');
+          if (rightBtn) { moveHomeTab(rightBtn.getAttribute('data-move-tab-right'), 1); }
+        });
+
+        // E-book Borrows filter bar & dropdowns
+        dom.ebookBorrowPlatformFilterBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-ebook-borrow-platform-filter]');
+          if (!btn) return;
+          state.ebookBorrowPlatformFilter = btn.getAttribute('data-ebook-borrow-platform-filter');
+          state.pendingDeleteEbookId = null;
+          renderEbookBorrowsView();
+        });
+        dom.ebookBorrowTypeFilterSelect.addEventListener('change', () => {
+          state.ebookBorrowTypeFilter = dom.ebookBorrowTypeFilterSelect.value;
+          state.ebookBorrowPlatformFilter = 'all';
+          state.pendingDeleteEbookId = null;
+          renderEbookBorrowsView();
+        });
+        dom.ebookBorrowStatusFilterSelect.addEventListener('change', () => {
+          state.ebookBorrowStatusFilter = dom.ebookBorrowStatusFilterSelect.value;
+          state.pendingDeleteEbookId = null;
+          renderEbookBorrowsView();
+        });
+        dom.ebookBorrowSortSelect.addEventListener('change', () => {
+          state.ebookBorrowSortBy = dom.ebookBorrowSortSelect.value;
+          state.pendingDeleteEbookId = null;
+          renderEbookBorrowsView();
+        });
+        dom.openAddEbookBorrowBtn.addEventListener('click', () => openEbookModal({ recordMode: 'borrow' }));
+        dom.emptyAddEbookBorrowBtn.addEventListener('click', () => openEbookModal({ recordMode: 'borrow' }));
 
         // E-books filter bar & status dropdown
         dom.ebookPlatformFilterBar.addEventListener('click', (e) => {
@@ -4786,17 +5372,17 @@
           state.pendingDeleteEbookId = null;
           renderEbooksView();
         });
-        dom.openAddEbookBtn.addEventListener('click', () => openEbookModal());
-        dom.emptyAddEbookBtn.addEventListener('click', () => openEbookModal());
+        dom.openAddEbookBtn.addEventListener('click', () => openEbookModal({ recordMode: 'purchase' }));
+        dom.emptyAddEbookBtn.addEventListener('click', () => openEbookModal({ recordMode: 'purchase' }));
 
-        // Owned book modal: type choice (電子書/實體書), platform select & custom prompt, status choices & submit
+        // Owned book / E-book borrow modal: type choice (電子書/實體書), platform select & custom prompt, status choices & submit
         dom.ebookTypeChoiceGroup.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-ebook-type-choice]');
           if (!btn) return;
           const nextType = btn.getAttribute('data-ebook-type-choice');
           if (nextType === state.editingBookType) return;
           const currentPlatform = getSelectedPlatformValue();
-          const keepIfValid = hasPlatformOption(nextType, currentPlatform) ? currentPlatform : '';
+          const keepIfValid = hasPlatformOption(nextType, currentPlatform, state.editingRecordMode) ? currentPlatform : '';
           setEbookTypeChoice(nextType, keepIfValid);
         });
 
@@ -4817,7 +5403,7 @@
 
         dom.confirmAddPlatformAndSaveBtn.addEventListener('click', async () => {
           const customName = getSelectedPlatformValue();
-          if (customName) addCustomPlatformOption(state.editingBookType, customName);
+          if (customName) addCustomPlatformOption(state.editingBookType, customName, state.editingRecordMode);
           dom.ebookNewPlatformConfirmBox.classList.add('hidden');
           await executeEbookSave();
         });
@@ -4855,9 +5441,9 @@
             return;
           }
 
-          if (!hasPlatformOption(state.editingBookType, platform)) {
-            const typeLabel = state.editingBookType === 'physical' ? '實體書' : '電子書';
-            dom.ebookNewPlatformConfirmText.textContent = `「${platform}」不在目前的${typeLabel}購書平台選項中，是否要將它新增為永久選項？`;
+          if (!hasPlatformOption(state.editingBookType, platform, state.editingRecordMode)) {
+            const typeLabel = state.editingBookType === 'physical' ? '實體書' : (state.editingRecordMode === 'borrow' ? '電子書借閱' : '電子書');
+            dom.ebookNewPlatformConfirmText.textContent = `「${platform}」不在目前的${typeLabel}平台選項中，是否要將它新增為永久選項？`;
             dom.ebookNewPlatformConfirmBox.classList.remove('hidden');
             dom.ebookNewPlatformConfirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             return;
@@ -4883,9 +5469,18 @@
         dom.emptyAddWishlistBtn.addEventListener('click', () => openWishlistModal());
 
         // Top search bar quick save buttons
+        dom.quickSaveQueryToEbookBorrowBtn.addEventListener('click', () => {
+          const q = state.activeQuery || dom.searchInput.value.trim();
+          openEbookModal({
+            recordMode: 'borrow',
+            title: isIsbnLike(q) ? '' : q,
+            isbn: isIsbnLike(q) ? normalizeCode(q) : '',
+          });
+        });
         dom.quickSaveQueryToEbookBtn.addEventListener('click', () => {
           const q = state.activeQuery || dom.searchInput.value.trim();
           openEbookModal({
+            recordMode: 'purchase',
             title: isIsbnLike(q) ? '' : q,
             isbn: isIsbnLike(q) ? normalizeCode(q) : '',
           });
@@ -5108,19 +5703,31 @@
           if (editEbookBtn) { openEbookModal({ id: editEbookBtn.getAttribute('data-ebook-edit') }); return; }
 
           const askDelEbookBtn = e.target.closest('[data-ebook-del-ask]');
-          if (askDelEbookBtn) { state.pendingDeleteEbookId = askDelEbookBtn.getAttribute('data-ebook-del-ask'); renderEbooksView(); return; }
+          if (askDelEbookBtn) {
+            state.pendingDeleteEbookId = askDelEbookBtn.getAttribute('data-ebook-del-ask');
+            if (state.activeHomeTab === 'ebook_borrows') renderEbookBorrowsView();
+            else renderEbooksView();
+            return;
+          }
 
-          if (e.target.closest('[data-ebook-del-cancel]')) { state.pendingDeleteEbookId = null; renderEbooksView(); return; }
+          if (e.target.closest('[data-ebook-del-cancel]')) {
+            state.pendingDeleteEbookId = null;
+            if (state.activeHomeTab === 'ebook_borrows') renderEbookBorrowsView();
+            else renderEbooksView();
+            return;
+          }
 
           const confirmDelEbookBtn = e.target.closest('[data-ebook-del-confirm]');
           if (confirmDelEbookBtn) {
             const delId = confirmDelEbookBtn.getAttribute('data-ebook-del-confirm');
+            const target = state.ebooks.find((eb) => eb.id === delId);
             state.ebooks = state.ebooks.filter((eb) => eb.id !== delId);
             state.pendingDeleteEbookId = null;
             await StorageEngine.deleteEbook(delId);
             updateStatsUI();
-            renderEbooksView();
-            showToast('已從電子書庫移除', 'info');
+            if (state.activeHomeTab === 'ebook_borrows') renderEbookBorrowsView();
+            else renderEbooksView();
+            showToast(target?.recordMode === 'borrow' ? '已從電子書借閱移除' : '已從已購書籍移除', 'info');
             if (CloudSync.isConfigured() && state.syncConfig.autoPush) CloudSync.push({ silent: true });
             return;
           }
@@ -5197,7 +5804,8 @@
             item.readStatus = ebSel.value;
             item.updatedAt = Date.now();
             await StorageEngine.putEbooks([item]);
-            renderEbooksView();
+            if (state.activeHomeTab === 'ebook_borrows') renderEbookBorrowsView();
+            else renderEbooksView();
             showToast(`已更新閱讀進度為「${EBOOK_STATUS_META[item.readStatus]?.label || item.readStatus}」`, 'success');
             if (CloudSync.isConfigured() && state.syncConfig.autoPush) CloudSync.push({ silent: true });
             return;
@@ -5455,6 +6063,9 @@
        * =================================================================== */
       async function bootstrap() {
         loadCustomPlatforms();
+        loadHomeTabOrder();
+        applyHomeTabOrderToDom();
+        state.activeHomeTab = state.homeTabOrder[0] || 'wishlist';
         bindEvents();
         applyDesktopLayout();
         CloudSync.loadConfig();
